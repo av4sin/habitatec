@@ -90,6 +90,7 @@ String serverGetModo() {
         case MODO_ARCOIRIS: return "Arcoiris";
         case MODO_STROBE: return "STROBE";
         case MODO_FLASH: return "FLASH";
+        case MODO_AUTO_LUZ: return "BRILLO AUTOMATICO";
         default: return "Desconocido";
     }
 }
