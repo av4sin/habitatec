@@ -16,4 +16,6 @@ void loop() {
 
     ledsOff();
     delay(1000);
+
+    modoCambioGradual(10, 5);
 }
