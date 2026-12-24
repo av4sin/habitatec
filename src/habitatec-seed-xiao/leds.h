@@ -7,11 +7,16 @@
 #define LED_G D1
 #define LED_B D2
 
-//Declaro las funciones
-void ledsInit();
-void setColor(uint8_t r, uint8_t g, uint8_t b);
-void ledsOff();
 static uint8_t ledBrillo = 255;
+static uint8_t colorR = 255;
+static uint8_t colorG = 255;
+static uint8_t colorB = 255;
+
+void ledsAplicar() {
+    ledcWrite(LED_R, (uint16_t)colorR * ledBrillo / 255);
+    ledcWrite(LED_G, (uint16_t)colorG * ledBrillo / 255);
+    ledcWrite(LED_B, (uint16_t)colorB * ledBrillo / 255);
+}
 
 void ledsInit() {
     ledcAttach(LED_R, 5000, 8);
@@ -22,19 +27,56 @@ void ledsInit() {
 }
 
 void setColor(uint8_t r, uint8_t g, uint8_t b) {
-    ledcWrite(LED_R, (uint16_t)r * ledBrillo / 255);
-    ledcWrite(LED_G, (uint16_t)g * ledBrillo / 255);
-    ledcWrite(LED_B, (uint16_t)b * ledBrillo / 255);
+    colorR = r;
+    colorG = g;
+    colorB = b;
+
+    ledsAplicar();
 }
 
+void ledsRecuperarColor() {
+    ledsAplicar();
+}
+
+//Apagar sin borrar el color guardado
 void ledsOff() {
-    setColor(0, 0, 0);
+    ledcWrite(LED_R, 0);
+    ledcWrite(LED_G, 0);
+    ledcWrite(LED_B, 0);
 }
 
-void modoCambioGradual(int velocidad, int incremento) { //Cuanto más alto el numero de velocidad, más lento
-    static unsigned long anterior = 0; //Instante de la ultima actualizacionde led
+// Modificar brillo
+void ledsSubirBrillo() {
+    if (ledBrillo <= 230) {
+        ledBrillo += 25;
+    } else {
+        ledBrillo = 255;
+    }
+
+    ledsAplicar();
+}
+
+void ledsBajarBrillo() {
+    if (ledBrillo >= 25) {
+        ledBrillo -= 25;
+    } else {
+        ledBrillo = 0;
+    }
+
+    ledsAplicar();
+}
+
+//Obtener configuración
+uint8_t ledsGetBrillo() { return ledBrillo; }
+uint8_t ledsGetR() { return colorR; }
+uint8_t ledsGetG() { return colorG; }
+uint8_t ledsGetB() { return colorB; }
+
+//Efecto FADE
+void modoCambioGradual(int velocidad, int incremento) {
+    static unsigned long anterior = 0;
     static int brillo = 0;
-    static uint8_t fase = 0; //Indica el color que ilumuna ese momento 0R 1G 2B
+    static uint8_t fase = 0;
 
     if (millis() - anterior < velocidad) return;
     anterior = millis();
@@ -47,20 +89,13 @@ void modoCambioGradual(int velocidad, int incremento) { //Cuanto más alto el nu
     }
 
     switch (fase) {
-        case 0:
-            setColor(255 - brillo, brillo, 0); 
-            break;
-
-        case 1:
-            setColor(0, 255 - brillo, brillo);
-            break;
-
-        case 2:
-            setColor(brillo, 0, 255 - brillo);
-            break;
+        case 0: setColor(255 - brillo, brillo, 0); break;
+        case 1: setColor(0, 255 - brillo, brillo); break;
+        case 2: setColor(brillo, 0, 255 - brillo); break;
     }
 }
 
+//Efecto respiración
 void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int incremento) {
     static unsigned long anterior = 0;
     static int brillo = 0;
@@ -81,9 +116,12 @@ void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int increme
         direccion = 1;
     }
 
-    setColor(r * brillo / 255, g * brillo / 255, b * brillo / 255);
+    setColor(r * brillo / 255,
+             g * brillo / 255,
+             b * brillo / 255);
 }
 
+//Efecto STROBE
 void modoStrobe(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
     static unsigned long anterior = 0;
     static bool encendido = false;
@@ -100,6 +138,7 @@ void modoStrobe(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
     }
 }
 
+//Efecto arcoíris
 void modoArcoiris(int velocidad) {
     static unsigned long anterior = 0;
     static uint16_t tono = 0;
@@ -126,8 +165,9 @@ void modoArcoiris(int velocidad) {
     setColor(r, g, b);
 }
 
+//Efecto aleatorio
 void modoAleatorio(int velocidad, uint8_t brillo) {
-     static unsigned long anterior = 0;
+    static unsigned long anterior = 0;
 
     if (millis() - anterior < velocidad) return;
     anterior = millis();
@@ -146,4 +186,5 @@ void modoAleatorio(int velocidad, uint8_t brillo) {
 
     setColor(r, g, b);
 }
+
 #endif
