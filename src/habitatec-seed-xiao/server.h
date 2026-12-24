@@ -19,6 +19,15 @@ const char paginaWeb[] PROGMEM = R"rawliteral(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HabitaTec</title>
+<style>
+#color {
+    width: 100px;
+    height: 100px;
+    border: 1px solid #999;
+    margin-top: 10px;
+    background: white;
+}
+</style>
 </head>
 
 <body>
@@ -33,7 +42,9 @@ const char paginaWeb[] PROGMEM = R"rawliteral(
 
 <h2>Iluminación</h2>
 
-<p>Modo: <span class="valor" id="modo">Cargando...</span></p>
+<p>Modo: <span id="modo">Cargando...</span></p>
+
+<p>Color actual:</p>
 <div id="color"></div>
 
 <div id="estado">Conectando...</div>
