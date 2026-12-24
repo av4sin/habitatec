@@ -1,15 +1,18 @@
 ---
 layout: manual
-title: Bluetooth Low Energy
+title: Conectividad
 section: Funcionamiento
-description: Habitatec anuncia un servicio ambiental con dos características notificables.
+description: La versión 3.0 usa Wi-Fi y un servidor web en lugar de Bluetooth Low Energy.
 permalink: /ble.html
 toc:
-  - id: identidad
-    label: Identidad del dispositivo
-    icon: fa-bluetooth-b
-  - id: conectar
-    label: Conectarse
+  - id: red
+    label: Conexión a la red
+    icon: fa-wifi
+  - id: ap
+    label: Punto de acceso
+    icon: fa-broadcast-tower
+  - id: pagina
+    label: Página web
     icon: fa-link
 previous:
   url: /firmware.html
@@ -19,22 +22,21 @@ next:
   title: Formato de datos
 ---
 
-## Identidad del dispositivo
-{: #identidad }
+## Conexión a la red
+{: #red }
 
-El nombre anunciado es `Habitacion_Heltec`. Puedes inspeccionarlo con nRF Connect, LightBlue u otra aplicación BLE compatible.
+Configura `WIFI_SSID` y `WIFI_PASSWORD` antes de cargar el sketch. Al iniciarse, el ESP32 intenta conectarse durante 30 segundos y muestra su dirección IP por el puerto serie.
 
-| Recurso | UUID corto | Propiedades |
-| --- | --- | --- |
-| Servicio ambiental | `181A` | Contiene temperatura y humedad. |
-| Temperatura | `2A6E` | Lectura y notificación. |
-| Humedad | `2A6F` | Lectura y notificación. |
+## Punto de acceso
+{: #ap }
 
-## Conectarse
-{: #conectar }
+Si no consigue conexión, crea automáticamente una red Wi-Fi propia:
 
-1. Busca `Habitacion_Heltec`.
-2. Conecta con el dispositivo.
-3. Abre el servicio ambiental.
-4. Activa las notificaciones de las dos características.
-5. Espera el siguiente envío, que ocurre cada 30 segundos.
+- SSID: `HabitaTec`
+- Contraseña: `habitatec123`
+- Dirección: `192.168.4.1`
+
+## Página web
+{: #pagina }
+
+Abre la IP local o `http://192.168.4.1` desde un teléfono u ordenador conectado a la misma red. La página ofrece lecturas ambientales y el estado visual del cubo.

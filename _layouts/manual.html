@@ -12,8 +12,14 @@
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-mark" src="{{ '/img/logo-bien.png' | relative_url }}" alt=""><span class="brand-copy"><strong>Habitatec</strong><small>sensor / ESP32 / BLE</small></span></a>
-    <nav class="topnav" aria-label="Navegación principal"><a href="{{ '/' | relative_url }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Manual</a><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Activar tema claro"><i class="fa-solid fa-moon" aria-hidden="true"></i></button></nav>
+    <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-mark" src="{{ '/img/logo-bien.png' | relative_url }}" alt=""><span class="brand-copy"><strong>Habitatec</strong><small>sensor / ESP32 / RGB</small></span></a>
+    <nav class="topnav" aria-label="Navegación principal">
+      <span class="version-tabs" aria-label="Versiones de la wiki">
+        <a class="{% unless page.archive %}active{% endunless %}" href="{{ '/' | relative_url }}">Wiki 3.0</a>
+        <a class="{% if page.archive %}active{% endif %}" href="{{ '/v2.3.2.html' | relative_url }}">Wiki 2.3.2</a>
+      </span>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Activar tema claro"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    </nav>
   </div></header>
   <div class="shell">
     <aside class="sidebar" aria-label="Secciones del manual">
@@ -24,7 +30,7 @@
       <a class="{% if page.url contains 'puesta-en-marcha' %}active{% endif %}" href="{{ '/puesta-en-marcha.html' | relative_url }}">Puesta en marcha</a>
       <div class="sidebar-label">Funcionamiento</div>
       <a class="{% if page.url contains 'firmware' %}active{% endif %}" href="{{ '/firmware.html' | relative_url }}">Firmware</a>
-      <a class="{% if page.url contains 'ble' %}active{% endif %}" href="{{ '/ble.html' | relative_url }}">Bluetooth Low Energy</a>
+      <a class="{% if page.url contains 'ble' %}active{% endif %}" href="{{ '/ble.html' | relative_url }}">Conectividad</a>
       <a class="{% if page.url contains 'datos' %}active{% endif %}" href="{{ '/datos.html' | relative_url }}">Formato de datos</a>
       <div class="sidebar-label">Ayuda</div>
       <a class="{% if page.url contains 'problemas' %}active{% endif %}" href="{{ '/problemas.html' | relative_url }}">Solución de problemas</a>
@@ -36,10 +42,10 @@
       {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
       {{ content }}
       {% if page.next or page.previous %}<div class="pager">{% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>Anterior</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ page.previous.title }}</a>{% else %}<span></span>{% endif %}{% if page.next %}<a href="{{ page.next.url | relative_url }}"><span>Siguiente</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> {{ page.next.title }}</a>{% endif %}</div>{% endif %}
-      <div class="meta"><span>Última actualización: 30 de septiembre de 2026</span><span>v2.3.2 · av4sin</span></div>
+      <div class="meta"><span>Última actualización: 24 de diciembre de 2026</span><span>{% if page.archive %}v2.3.2 · Archivo histórico{% else %}v3.0 · av4sin{% endif %}</span></div>
     </main>
     <aside class="toc"><strong>EN ESTA PÁGINA</strong>{% for item in page.toc %}<a href="#{{ item.id }}">{% if item.icon == 'fa-bluetooth-b' %}<i class="fa-brands {{ item.icon }}" aria-hidden="true"></i>{% else %}<i class="fa-solid {{ item.icon }}" aria-hidden="true"></i>{% endif %}{{ item.label }}</a>{% endfor %}</aside>
   </div>
-  <footer>Habitatec v2.3.2 · Manual de usuario</footer>
+  <footer>Habitatec {% if page.archive %}v2.3.2 · Wiki archivada{% else %}v3.0 · Manual de usuario{% endif %}</footer>
 </body>
 </html>

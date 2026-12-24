@@ -3,56 +3,66 @@
 > **Conexión obligatoria del DHT11:** coloca una resistencia de **10 kOhm** entre `VCC` y `DATA` (pull-up). Conecta `VCC` a 3.3 V, `GND` a GND y `DATA` al GPIO 4 (`DHT_PIN`). No conectes el sensor sin esta resistencia si tu módulo no la incorpora.
 
 **Autor:** Gonzalo Mondragón Báscones (av4sin)
-**Versión:** `2.3.2`
+**Versión:** `3.0`
 
-Consulta la [wiki del proyecto](https://av4sin.github.io/habitatec/) para ver el montaje, el funcionamiento, el protocolo BLE, la configuración y la resolución de problemas.
+Consulta la [wiki 3.0](https://av4sin.github.io/habitatec/) o la [wiki archivada 2.3.2](https://av4sin.github.io/habitatec/v2.3.2.html).
 
 ## Resumen
 
-Habitatec es un hub de sensores ambientales para ESP32. Lee temperatura y humedad con un DHT11, conserva diez muestras de temperatura, calcula un valor filtrado cada 30 segundos y lo publica mediante Bluetooth Low Energy (BLE).
+Habitatec 3.0 es un cubo ambiental y de iluminación controlado con un ESP32. Combina sensores de temperatura, humedad y luminosidad con LEDs RGB controlables por mando IR, efectos de iluminación y una interfaz web accesible por Wi-Fi.
 
 ## Material necesario
 
-- Placa ESP32 compatible con Arduino IDE.
+- Placa ESP32 compatible con Arduino IDE, como Seeed Studio XIAO ESP32.
 - Sensor DHT11.
+- Sensor LDR conectado por el pin analógico.
+- Tira o diodos RGB con canales conectados a D0, D1 y D2.
+- Receptor IR conectado a D3.
 - Resistencia de 10 kOhm para el pull-up de datos.
 - Cables Dupont y protoboard.
-- Un teléfono u ordenador con una aplicación BLE, por ejemplo nRF Connect.
 
 ## Cableado rápido
 
-| DHT11 | ESP32 |
+| Elemento | Pin de ESP32 |
 | --- | --- |
-| `VCC` | `3V3` |
-| `GND` | `GND` |
-| `DATA` | GPIO `4` |
+| DHT11 VCC | `3V3` |
+| DHT11 GND | `GND` |
+| DHT11 DATA | GPIO `4` (`D4`) |
 | Resistencia 10 kOhm | Entre `VCC` y `DATA` |
+| Receptor IR | GPIO `3` (`D3`) |
+| LDR | GPIO `5` (`D5`) |
+| LED rojo | GPIO `0` (`D0`) |
+| LED verde | GPIO `1` (`D1`) |
+| LED azul | GPIO `2` (`D2`) |
 
 ## Puesta en marcha
 
 1. Instala Arduino IDE y el soporte de placas ESP32.
-2. Instala las bibliotecas `DHT11` y `BLE` que correspondan a tu ESP32. Para el DHT11, la librería empleada se encuentra en /lib
-3. Abre `src/habitatec/habitatec.ino`.
-4. Selecciona la placa y el puerto serie correctos.
-5. Compila y carga el sketch.
-6. Abre el monitor serie a `115200 baudios`.
-7. Busca el dispositivo BLE `Habitacion_Heltec` y suscríbete a las notificaciones.
+2. Instala las bibliotecas `DHT`, `IRremote` y las dependencias del núcleo ESP32.
+3. Configura `WIFI_SSID` y `WIFI_PASSWORD` en `src/habitatec/habitatec.ino`.
+4. Abre el sketch, selecciona la placa y el puerto serie correctos y carga el programa.
+5. Abre el monitor serie a `115200 baudios`.
+6. Conéctate a la red configurada. Si falla la conexión en 30 segundos, Habitatec crea el punto de acceso `HabitaTec`.
 
-## Funcionamiento
+## Interfaz web
 
-- El DHT11 se lee de forma interna cada 3 segundos.
-- Se guardan las últimas 10 temperaturas.
-- Si las muestras están entre dos enteros consecutivos, se transmite el punto medio; en los demás casos se transmite la media.
-- La humedad transmitida es siempre la última lectura directa, sin promediar.
-- Cada 30 segundos se notifican temperatura y humedad si hay un cliente BLE conectado.
-- Si el DHT11 falla, se emplean valores de demostración para mantener visible el flujo de prueba.
+En una conexión Wi-Fi normal utiliza la dirección IP mostrada por el monitor serie. En modo punto de acceso conéctate a `HabitaTec` (`habitatec123`) y abre `http://192.168.4.1`.
 
-## BLE
+La página muestra:
 
-- Nombre anunciado: `Habitacion_Heltec`
-- Servicio ambiental: `0000181A-0000-1000-8000-00805F9B34FB`
-- Temperatura: `00002A6E-0000-1000-8000-00805F9B34FB`, entero con signo en centésimas de grado, little-endian.
-- Humedad: `00002A6F-0000-1000-8000-00805F9B34FB`, entero sin signo multiplicado por 10, big-endian.
+- Temperatura y humedad del DHT11.
+- Porcentaje de luminosidad del LDR.
+- Estado encendido/apagado.
+- Modo de iluminación activo.
+- Color RGB actual.
+
+Los datos se actualizan desde `/data` cada 2 segundos.
+
+## Control IR
+
+El mando permite seleccionar colores fijos, apagar o encender los LEDs, cambiar el brillo y activar los modos FADE, STROBE, FLASH, arcoíris y brillo automático según la luminosidad ambiental.
+
+La configuración del modo, color y brillo se conserva en la memoria del ESP32.
 
 ## Licencia
 

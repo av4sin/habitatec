@@ -2,45 +2,51 @@
 layout: manual
 title: Formato de datos
 section: Funcionamiento
-description: Las características BLE entregan dos bytes por lectura. El orden y la escala cambian según el tipo de dato.
+description: El servidor web devuelve las lecturas ambientales y el estado de iluminación en JSON.
 permalink: /datos.html
 toc:
-  - id: temperatura
-    label: Temperatura
-    icon: fa-temperature-half
-  - id: humedad
-    label: Humedad
-    icon: fa-droplet
+  - id: datos
+    label: Endpoint JSON
+    icon: fa-brackets-curly
   - id: resumen
     label: Resumen
     icon: fa-list-check
 previous:
   url: /ble.html
-  title: Bluetooth Low Energy
+  title: Conectividad
 next:
   url: /problemas.html
   title: Solución de problemas
 ---
 
-## Temperatura
-{: #temperatura }
+## Endpoint JSON
+{: #datos }
 
-Es un entero con signo de 16 bits en formato little-endian. El valor está expresado en centésimas de grado.
+Haz una petición `GET` a `/data`. La respuesta contiene objetos de temperatura, humedad, luminosidad y estado RGB.
 
-| Bytes | Interpretación | Ejemplo |
+```json
+{
+  "temperatura": 25.0,
+  "humedad": 50.0,
+  "luminosidad": 62,
+  "rojo": 255,
+  "verde": 80,
+  "azul": 0,
+  "modo": "Fijo",
+  "estado": "Encendido"
+}
+```
+
+| Campo | Tipo | Significado |
 | --- | --- | --- |
-| 2 bytes | `int16le / 100` | `2550` = 25.50 °C |
-
-## Humedad
-{: #humedad }
-
-Es un entero sin signo de 16 bits en formato big-endian, multiplicado por 10.
-
-| Bytes | Interpretación | Ejemplo |
-| --- | --- | --- |
-| 2 bytes | `uint16be / 10` | `503` = 50.3 % |
+| `temperatura` | decimal | Grados Celsius. |
+| `humedad` | decimal | Porcentaje relativo. |
+| `luminosidad` | entero | Porcentaje calculado desde el LDR. |
+| `rojo`, `verde`, `azul` | entero | Componentes RGB de 0 a 255. |
+| `modo` | texto | Fijo, FADE, Arcoiris, STROBE, FLASH o BRILLO AUTOMATICO. |
+| `estado` | texto | `Encendido` o `Apagado`. |
 
 ## Resumen
 {: #resumen }
 
-Temperatura: lee primero el byte menos significativo. Humedad: lee primero el byte más significativo. Ambas características se notifican cada 30 segundos.
+La página web consulta `/data` cada 2 segundos. El servidor no usa autenticación y debe mantenerse dentro de una red de confianza.

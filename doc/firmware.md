@@ -2,15 +2,15 @@
 layout: manual
 title: Firmware
 section: Funcionamiento
-description: El sketch coordina las lecturas locales y el envío periódico de los valores por BLE.
+description: El sketch coordina sensores, mando IR, LEDs, memoria Wi-Fi y servidor web.
 permalink: /firmware.html
 toc:
   - id: lecturas
     label: Lecturas
     icon: fa-chart-line
-  - id: temperatura
-    label: Temperatura enviada
-    icon: fa-temperature-half
+  - id: modulos
+    label: Módulos
+    icon: fa-puzzle-piece
   - id: intervalos
     label: Intervalos
     icon: fa-clock
@@ -19,28 +19,35 @@ previous:
   title: Puesta en marcha
 next:
   url: /ble.html
-  title: Bluetooth Low Energy
+  title: Conectividad
 ---
 
 ## Lecturas
 {: #lecturas }
 
-El DHT11 se lee cada 3 segundos. Las últimas 10 temperaturas se guardan en un buffer circular. La humedad no se promedia: se conserva únicamente la última lectura recibida.
+El DHT11 se lee cada 2 segundos. La última temperatura y humedad válidas se mantienen en memoria y se sirven por el endpoint `/data`. Si una lectura contiene `NaN`, se conserva el último valor válido y se informa del error por el puerto serie.
 
-### Cuando falla el sensor
+El LDR se actualiza cada medio segundo. Su lectura analógica de 12 bits se convierte a un porcentaje de 0 a 100.
 
-El error se muestra por el monitor serie. Para que el enlace siga siendo comprobable, el sketch usa una secuencia de valores de demostración mientras el sensor no responde.
+## Módulos
+{: #modulos }
 
-## Temperatura enviada
-{: #temperatura }
-
-Si las muestras solo contienen dos temperaturas enteras consecutivas, como 25 y 26, se envía el punto medio: 25.5 °C. En cualquier otro caso se calcula la media aritmética.
+| Módulo | Función |
+| --- | --- |
+| `leds.h` | Genera señales PWM, efectos y colores RGB. |
+| `ir.h` | Descifra el mando, cambia modos y guarda la configuración. |
+| `memory.h` | Conserva modo, RGB y brillo con `Preferences`. |
+| `sensors.h` | Lee temperatura y humedad. |
+| `luminosity.h` | Lee y convierte el valor del LDR. |
+| `wifi.h` | Conecta a una red o crea el punto de acceso. |
+| `server.h` | Sirve la página web y el JSON en `/data`. |
 
 ## Intervalos
 {: #intervalos }
 
 | Acción | Intervalo |
 | --- | --- |
-| Lectura DHT11 | 3 segundos |
-| Notificación BLE | 30 segundos |
-| Muestras de temperatura | 10 valores |
+| Lectura DHT11 | 2 segundos |
+| Lectura LDR | 0.5 segundos |
+| Actualización web | 2 segundos |
+| Intento de conexión Wi-Fi | 30 segundos |

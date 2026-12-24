@@ -2,7 +2,7 @@
 layout: manual
 title: Puesta en marcha
 section: Primeros pasos
-description: Carga el sketch, mira el monitor serie y comprueba que el dispositivo anuncia su servicio BLE.
+description: Carga el sketch, configura Wi-Fi y abre la interfaz web de Habitatec.
 permalink: /puesta-en-marcha.html
 toc:
   - id: preparar
@@ -23,14 +23,15 @@ next:
 {: #preparar }
 
 1. Instala Arduino IDE y el soporte de placas ESP32.
-2. Instala las bibliotecas `DHT11` y `BLE` compatibles con tu núcleo ESP32.
+2. Instala las bibliotecas `DHT` e `IRremote`, además del soporte ESP32.
 3. Abre `src/habitatec/habitatec.ino`.
-4. Selecciona la placa ESP32 y el puerto serie correctos.
-5. Compila y carga el sketch.
+4. Sustituye los valores de `WIFI_SSID` y `WIFI_PASSWORD`.
+5. Selecciona la placa ESP32 y el puerto serie correctos.
+6. Compila y carga el sketch.
 
 ## Primera comprobación
 {: #comprobacion }
 
-Abre el monitor serie a `115200 baudios`. Deberías ver el arranque del hub y, cuando toque, las lecturas locales del DHT11.
+Abre el monitor serie a `115200 baudios`. Al iniciar se configuran el receptor IR, la memoria, los sensores y el servidor web.
 
-Busca `Habitacion_Heltec` con una aplicación BLE. Conecta con el servicio ambiental y activa las notificaciones de temperatura y humedad.
+Si la conexión Wi-Fi termina correctamente, abre la dirección IP que muestra el monitor serie. Si transcurren 30 segundos sin conexión, el ESP32 crea el punto de acceso `HabitaTec`; su contraseña es `habitatec123` y su dirección habitual es `http://192.168.4.1`.
