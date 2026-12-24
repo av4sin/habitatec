@@ -126,16 +126,11 @@ void irProcesar(uint32_t codigo) {
 
         //Matriz RGB
 
-        // MATRIZ RGB (3 columnas x 4 filas)
-        
-       // MATRIZ RGB (3 columnas x 4 filas)
-
         // Columna izquierda
         case 0xF20DFF00: irColor(255, 80, 0); break;    // Naranja
         case 0xEA15FF00: irColor(255, 180, 0); break;   // Naranja amarillento
         case 0xE619FF00: irColor(255, 255, 0); break;   // Amarillo
-        case 0xED12FF00: irColor(255, 80, 80); break;   // Rosa claro
-        
+        case 0xED12FF00: irColor(255, 80, 80); break;   // Salmón / naranja claro
         // Columna central
         case 0xF30CFF00: irColor(0, 255, 100); break;   // Verde pistacho
         case 0xEB14FF00: irColor(0, 255, 255); break;   // Cian / turquesa
@@ -146,7 +141,8 @@ void irProcesar(uint32_t codigo) {
         case 0xF10EFF00: irColor(80, 0, 255); break;    // Azul violeta
         case 0xE916FF00: irColor(150, 0, 255); break;   // Morado
         case 0xE51AFF00: irColor(255, 0, 150); break;   // Rosa
-        case 0xEE11FF00: irColor(255, 150, 80); break;  // Salmón / naranja claro
+        case 0xEE11FF00: irColor(255, 150, 80); break;  // Rosa claro
+        
 
         //Efectos
         case 0xF00FFF00:

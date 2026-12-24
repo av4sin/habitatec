@@ -1,6 +1,7 @@
 #include "leds.h"
 #include "memory.h"
 #include "ir.h"
+#include "sensors.h"
 
 void setup() {
     ledsInit();
@@ -9,6 +10,8 @@ void setup() {
 
     memoryInit();
     irInit();
+    
+    sensorInit();
 }
 void loop() {
     //modoCambioGradual(50, 1);
@@ -22,5 +25,7 @@ void loop() {
     //modoAleatorio(1000, 255);
 
     irLeer();
-    irActualizar();   
+    irActualizar();  
+        
+    sensorActualizar();
 }
