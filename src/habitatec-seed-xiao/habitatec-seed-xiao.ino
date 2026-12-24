@@ -3,6 +3,7 @@
 #include "ir.h"
 #include "sensors.h"
 #include "wifi.h"
+#include "luminosity.h"
 
 // Credenciales WiFi
 const char* WIFI_SSID = "SSID";
@@ -19,6 +20,8 @@ void setup() {
     sensorInit();
 
     wifiInit(WIFI_SSID, WIFI_PASSWORD);
+
+    luminosidadInit();
 }
 void loop() {
     //modoCambioGradual(50, 1);
@@ -37,4 +40,6 @@ void loop() {
     sensorActualizar();
 
     wifiActualizar();
+
+    luminosidadActualizar();
 }
