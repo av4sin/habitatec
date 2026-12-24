@@ -83,4 +83,19 @@ void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int increme
     setColor(r * brillo / 255, g * brillo / 255, b * brillo / 255);
 }
 
+void modoStrobe(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
+    static unsigned long anterior = 0;
+    static bool encendido = false;
+
+    if (millis() - anterior < velocidad) return;
+    anterior = millis();
+
+    encendido = !encendido;
+
+    if (encendido) {
+        setColor(r, g, b);
+    } else {
+        ledsOff();
+    }
+}
 #endif

@@ -7,5 +7,7 @@ void setup() {
 void loop() {
     //modoCambioGradual(50, 1);
 
-    modoRespiracion(0, 0, 255, 50, 1);
+    //modoRespiracion(0, 0, 255, 50, 1);
+
+    modoStrobe(255, 255, 255, 200);
 }
