@@ -98,4 +98,30 @@ void modoStrobe(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
         ledsOff();
     }
 }
+
+void modoArcoiris(int velocidad) {
+    static unsigned long anterior = 0;
+    static uint16_t tono = 0;
+
+    if (millis() - anterior < velocidad) return;
+    anterior = millis();
+
+    tono = (tono + 1) % 360;
+
+    int region = tono / 60;
+    int resto = (tono % 60) * 255 / 60;
+
+    int r, g, b;
+
+    switch (region) {
+        case 0: r = 255; g = resto; b = 0; break;
+        case 1: r = 255 - resto; g = 255; b = 0; break;
+        case 2: r = 0; g = 255; b = resto; break;
+        case 3: r = 0; g = 255 - resto; b = 255; break;
+        case 4: r = resto; g = 0; b = 255; break;
+        default: r = 255; g = 0; b = 255 - resto; break;
+    }
+
+    setColor(r, g, b);
+}
 #endif
