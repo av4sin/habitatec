@@ -11,6 +11,8 @@ void loop() {
 
     //modoStrobe(255, 255, 255, 200);
     
-    modoArcoiris(20);
+    //modoArcoiris(20);
+
+    modoAleatorio(1000, 255);
     
 }

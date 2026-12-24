@@ -124,4 +124,25 @@ void modoArcoiris(int velocidad) {
 
     setColor(r, g, b);
 }
+
+void modoAleatorio(int velocidad, uint8_t brillo) {
+     static unsigned long anterior = 0;
+
+    if (millis() - anterior < velocidad) return;
+    anterior = millis();
+
+    uint8_t r = random(256);
+    uint8_t g = random(256);
+    uint8_t b = random(256);
+
+    uint8_t maximo = max(r, max(g, b));
+
+    if (maximo > 0) {
+        r = (uint16_t)r * brillo / maximo;
+        g = (uint16_t)g * brillo / maximo;
+        b = (uint16_t)b * brillo / maximo;
+    }
+
+    setColor(r, g, b);
+}
 #endif
