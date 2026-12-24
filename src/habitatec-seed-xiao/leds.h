@@ -21,6 +21,7 @@ void ledsOff();
 
 void ledsSubirBrillo();
 void ledsBajarBrillo();
+void ledsSetBrillo(uint8_t brillo);
 
 uint8_t ledsGetBrillo();
 uint8_t ledsGetR();
@@ -39,6 +40,7 @@ void modoFlash(int velocidad, int incremento);
 
 void modoArcoiris(int velocidad);
 void modoAleatorio(int velocidad, uint8_t brillo);
+void modoBrilloAutomatico(int luminosidad);
 
 void ledsAplicar() {
     ledcWrite(LED_R, (uint16_t)colorR * ledBrillo / 255);
@@ -91,6 +93,11 @@ void ledsBajarBrillo() {
         ledBrillo = 0;
     }
 
+    ledsAplicar();
+}
+
+void ledsSetBrillo(uint8_t brillo) {
+    ledBrillo = brillo;
     ledsAplicar();
 }
 
@@ -241,6 +248,28 @@ void modoAleatorio(int velocidad, uint8_t brillo) {
     }
 
     setColor(r, g, b);
+}
+
+//Control automático de luminosidad
+void modoBrilloAutomatico(int luminosidad) {
+    static unsigned long ultimaActualizacion = 0;
+    static uint8_t brilloActual = 255;
+
+    if (millis() - ultimaActualizacion < 20) return;
+    ultimaActualizacion = millis();
+
+    //Calcular brillo objetivo según la luz ambiental
+    uint8_t brilloObjetivo = map(luminosidad, 0, 100, 25, 255);
+
+    //Ajustar suavemente el brillo
+    if (brilloActual < brilloObjetivo) {
+        brilloActual++;
+    }
+    else if (brilloActual > brilloObjetivo) {
+        brilloActual--;
+    }
+
+    ledsSetBrillo(brilloActual);
 }
 
 #endif

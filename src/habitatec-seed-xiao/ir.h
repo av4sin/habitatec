@@ -5,6 +5,7 @@
 #include <IRremote.hpp>
 #include "leds.h"
 #include "memory.h"
+#include "luminosity.h"
 
 #define IR_PIN D3
 
@@ -13,7 +14,8 @@ enum ModoIR {
     MODO_CAMBIO,
     MODO_ARCOIRIS,
     MODO_STROBE,
-    MODO_FLASH
+    MODO_FLASH,
+    MODO_AUTO_LUZ
 };
 
 static ModoIR modoActual = MODO_FIJO;
@@ -44,7 +46,7 @@ void irCargar() {
 
     memoryLoad(config);
 
-    if (config.modo > MODO_FLASH) {
+    if (config.modo > MODO_AUTO_LUZ) {
         config.modo = MODO_FIJO;
     }
 
@@ -67,7 +69,10 @@ void irInit() {
 
 //Seleccionar color
 void irColor(uint8_t r, uint8_t g, uint8_t b) {
-    modoActual = MODO_FIJO;
+    if (modoActual != MODO_AUTO_LUZ) {
+        modoActual = MODO_FIJO;
+    }
+
     ledsEncendidos = true;
 
     setColor(r, g, b);
@@ -102,19 +107,28 @@ void irProcesar(uint32_t codigo) {
             Serial.println("BRILLO -");
             break;
 
+        case 0xDF20FE00: //boton "Inspire"
+            irModo(MODO_AUTO_LUZ);
+            Serial.println("AUTO LUMINOSIDAD");
+            break;
+
         case 0xF906FF00:
             ledsEncendidos = false;
             ledsOff();
+            if (modoActual == MODO_AUTO_LUZ) {
+                irModo(MODO_FIJO);
+            }
+            
             Serial.println("OFF");
             break;
 
         case 0xF807FF00:
             ledsEncendidos = true;
-
+        
             if (modoActual == MODO_FIJO) {
                 ledsRecuperarColor();
             }
-
+        
             Serial.println("ON");
             break;
 
@@ -238,6 +252,10 @@ void irActualizar() {
 
         case MODO_FLASH:
             modoRespiracion(15, 2);
+            break;
+
+        case MODO_AUTO_LUZ:
+            modoBrilloAutomatico(luminosidadGetPorcentaje());
             break;
     }
 }
