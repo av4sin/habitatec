@@ -4,6 +4,10 @@
 #include "sensors.h"
 #include "wifi.h"
 
+// Credenciales WiFi
+const char* WIFI_SSID = "SSID";
+const char* WIFI_PASSWORD = "CONTRA";
+
 void setup() {
     ledsInit();
     
@@ -14,7 +18,7 @@ void setup() {
     
     sensorInit();
 
-    wifiInit();
+    wifiInit(WIFI_SSID, WIFI_PASSWORD);
 }
 void loop() {
     //modoCambioGradual(50, 1);

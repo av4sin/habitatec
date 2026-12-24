@@ -4,10 +4,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
 
-//RED WIFI PRINCIPAL
-#define WIFI_SSID "TU_WIFI"
-#define WIFI_PASSWORD "TU_PASSWORD"
-
 //PUNTO DE ACCESO POR DEFECTO
 #define AP_SSID "HabitaTec"
 #define AP_PASSWORD "habitatec123"
@@ -20,11 +16,11 @@ static bool wifiFinalizado = false;
 static bool wifiUsandoAP = false;
 
 //Inicializar WiFi
-void wifiInit() {
+void wifiInit(const char* ssid, const char* password) {
     Serial.println("\nIniciando WiFi...");
 
     WiFi.mode(WIFI_STA);
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    WiFi.begin(ssid, password);
 
     wifiInicio = millis();
 }
