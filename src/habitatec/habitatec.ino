@@ -14,6 +14,7 @@
 #include "wifi.h"
 #include "luminosity.h"
 #include "server.h"
+#include "mqtt.h"
 
 // Credenciales WiFi
 const char* WIFI_SSID = "SSID";
@@ -34,6 +35,8 @@ void setup() {
     luminosidadInit();
 
     serverInit();
+
+    mqttInit();
 }
 void loop() {
     //modoCambioGradual(50, 1);
@@ -56,4 +59,6 @@ void loop() {
     luminosidadActualizar();
 
     serverActualizar();
+
+    mqttActualizar();
 }
