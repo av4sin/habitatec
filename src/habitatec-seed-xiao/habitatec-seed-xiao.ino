@@ -1,7 +1,11 @@
 #include "leds.h"
+#include "ir.h"
 
 void setup() {
     ledsInit();
+
+    Serial.begin(115200);
+    irInit();
 }
 
 void loop() {
@@ -13,6 +17,8 @@ void loop() {
     
     //modoArcoiris(20);
 
-    modoAleatorio(1000, 255);
+    //modoAleatorio(1000, 255);
+
+    irLeer();
     
 }
