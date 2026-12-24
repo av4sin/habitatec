@@ -24,7 +24,7 @@ void luminosidadActualizar() {
     luminosidad = analogRead(LDR_PIN);
 
     //Convertir lectura ADC a porcentaje
-    luminosidadPorcentaje = map(luminosidad, 0, 4095, 100, 0);
+    luminosidadPorcentaje = map(luminosidad, 0, 4095, 0, 100);
     luminosidadPorcentaje = constrain(luminosidadPorcentaje, 0, 100);
 
     Serial.print("Luminosidad: ");
