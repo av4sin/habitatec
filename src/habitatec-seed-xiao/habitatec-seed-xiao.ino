@@ -2,6 +2,7 @@
 #include "memory.h"
 #include "ir.h"
 #include "sensors.h"
+#include "wifi.h"
 
 void setup() {
     ledsInit();
@@ -12,6 +13,8 @@ void setup() {
     irInit();
     
     sensorInit();
+
+    wifiInit();
 }
 void loop() {
     //modoCambioGradual(50, 1);
@@ -28,4 +31,6 @@ void loop() {
     irActualizar();  
         
     sensorActualizar();
+
+    wifiActualizar();
 }
