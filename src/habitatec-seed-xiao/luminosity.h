@@ -6,6 +6,7 @@
 #define LDR_PIN D5
 
 static int luminosidad = 0;
+static int luminosidadPorcentaje = 0;
 
 void luminosidadInit() {
     pinMode(LDR_PIN, INPUT);
@@ -22,12 +23,21 @@ void luminosidadActualizar() {
 
     luminosidad = analogRead(LDR_PIN);
 
-    Serial.print("Luminosidad ADC: ");
-    Serial.println(luminosidad);
+    //Convertir lectura ADC a porcentaje
+    luminosidadPorcentaje = map(luminosidad, 0, 4095, 100, 0);
+    luminosidadPorcentaje = constrain(luminosidadPorcentaje, 0, 100);
+
+    Serial.print("Luminosidad: ");
+    Serial.print(luminosidadPorcentaje);
+    Serial.println(" %");
 }
 
 int luminosidadGet() {
     return luminosidad;
+}
+
+int luminosidadGetPorcentaje() {
+    return luminosidadPorcentaje;
 }
 
 #endif
