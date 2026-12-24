@@ -1,41 +1,19 @@
-#define LED_R D0
-#define LED_G D1
-#define LED_B D2
+#include "leds.h"
 
 void setup() {
-  pinMode(LED_R, OUTPUT);
-  pinMode(LED_G, OUTPUT);
-  pinMode(LED_B, OUTPUT);
+    ledsInit();
 }
 
 void loop() {
-  // Rojo
-  digitalWrite(LED_R, HIGH);
-  digitalWrite(LED_G, LOW);
-  digitalWrite(LED_B, LOW);
-  delay(1000);
+    setColor(255, 0, 0);
+    delay(1000);
 
-  // Verde
-  digitalWrite(LED_R, LOW);
-  digitalWrite(LED_G, HIGH);
-  digitalWrite(LED_B, LOW);
-  delay(1000);
+    setColor(0, 255, 0);
+    delay(1000);
 
-  // Azul
-  digitalWrite(LED_R, LOW);
-  digitalWrite(LED_G, LOW);
-  digitalWrite(LED_B, HIGH);
-  delay(1000);
+    setColor(0, 0, 255);
+    delay(1000);
 
-  // Blanco
-  digitalWrite(LED_R, HIGH);
-  digitalWrite(LED_G, HIGH);
-  digitalWrite(LED_B, HIGH);
-  delay(1000);
-
-  // Apagar
-  digitalWrite(LED_R, LOW);
-  digitalWrite(LED_G, LOW);
-  digitalWrite(LED_B, LOW);
-  delay(1000);
+    ledsOff();
+    delay(1000);
 }
