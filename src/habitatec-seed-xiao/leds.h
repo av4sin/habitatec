@@ -30,11 +30,40 @@ void ledsOff() {
     setColor(0, 0, 0);
 }
 
-void modoCambioGradual(int velocidad, int incremento) {
-    static uint8_t fase = 0; //Indica el color que ilumuna ese momento 0R 1G 2B
+void modoCambioGradual(int velocidad, int incremento) { //Cuanto más alto el numero de velocidad, más lento
     static unsigned long anterior = 0; //Instante de la ultima actualizacionde led
     static int brillo = 0;
-    static int direccion = 1; //Aumenta el brillo -1 lo decrementa
+    static uint8_t fase = 0; //Indica el color que ilumuna ese momento 0R 1G 2B
+
+    if (millis() - anterior < velocidad) return;
+    anterior = millis();
+
+    brillo += incremento;
+
+    if (brillo >= 255) {
+        brillo = 0;
+        fase = (fase + 1) % 3;
+    }
+
+    switch (fase) {
+        case 0:
+            setColor(255 - brillo, brillo, 0); 
+            break;
+
+        case 1:
+            setColor(0, 255 - brillo, brillo);
+            break;
+
+        case 2:
+            setColor(brillo, 0, 255 - brillo);
+            break;
+    }
+}
+
+void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int incremento) {
+    static unsigned long anterior = 0;
+    static int brillo = 0;
+    static int direccion = 1;
 
     if (millis() - anterior < velocidad) return;
     anterior = millis();
@@ -49,14 +78,9 @@ void modoCambioGradual(int velocidad, int incremento) {
     if (brillo <= 0) {
         brillo = 0;
         direccion = 1;
-        fase = (fase + 1) % 3;
     }
 
-    switch (fase) {
-        case 0: setColor(brillo, 0, 0); break;
-        case 1: setColor(0, brillo, 0); break;
-        case 2: setColor(0, 0, brillo); break;
-    }
+    setColor(r * brillo / 255, g * brillo / 255, b * brillo / 255);
 }
 
 #endif

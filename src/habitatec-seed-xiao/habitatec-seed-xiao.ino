@@ -5,17 +5,7 @@ void setup() {
 }
 
 void loop() {
-    setColor(255, 0, 0);
-    delay(1000);
+    //modoCambioGradual(50, 1);
 
-    setColor(0, 255, 0);
-    delay(1000);
-
-    setColor(0, 0, 255);
-    delay(1000);
-
-    ledsOff();
-    delay(1000);
-
-    modoCambioGradual(10, 5);
+    modoRespiracion(0, 0, 255, 50, 1);
 }
