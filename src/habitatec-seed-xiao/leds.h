@@ -7,7 +7,12 @@
 #define LED_G D1
 #define LED_B D2
 
-inline void ledsInit() {
+//Declaro las funciones
+inline void ledsInit();
+inline void setColor(uint8_t r, uint8_t g, uint8_t b);
+inline void ledsOff();
+
+void ledsInit() {
     ledcAttach(LED_R, 5000, 8);
     ledcAttach(LED_G, 5000, 8);
     ledcAttach(LED_B, 5000, 8);
@@ -15,13 +20,13 @@ inline void ledsInit() {
     ledsOff();
 }
 
-inline void setColor(uint8_t r, uint8_t g, uint8_t b) {
+void setColor(uint8_t r, uint8_t g, uint8_t b) {
     ledcWrite(LED_R, r);
     ledcWrite(LED_G, g);
     ledcWrite(LED_B, b);
 }
 
-inline void ledsOff() {
+void ledsOff() {
     setColor(0, 0, 0);
 }
 
