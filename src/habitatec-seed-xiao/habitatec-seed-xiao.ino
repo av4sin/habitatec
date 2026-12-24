@@ -20,5 +20,5 @@ void loop() {
     //modoAleatorio(1000, 255);
 
     irLeer();
-    
+    irActualizar();   
 }
