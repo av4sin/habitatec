@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <IRremote.hpp>
 #include "leds.h"
+#include "memory.h"
 
 #define IR_PIN D3
 
@@ -12,104 +13,159 @@ enum ModoIR {
     MODO_CAMBIO,
     MODO_ARCOIRIS,
     MODO_STROBE,
-    MODO_FADE,
-    MODO_SMOOTH,
-    MODO_APAGADO
+    MODO_FLASH
 };
 
 static ModoIR modoActual = MODO_FIJO;
 static bool ledsEncendidos = true;
 
-//Inicializar receptor
+static bool strobeEncendido = false;
+static unsigned long tiempoEfecto = 0;
+
+static uint32_t ultimoCodigo = 0;
+static unsigned long ultimaRepeticion = 0;
+
+//Guardar el estado actual
+void irGuardar() {
+    Configuracion config;
+
+    config.modo = modoActual;
+    config.rojo = ledsGetR();
+    config.verde = ledsGetG();
+    config.azul = ledsGetB();
+    config.brillo = ledsGetBrillo();
+
+    memorySave(config);
+}
+
+//Recuperar el estado guardado
+void irCargar() {
+    Configuracion config;
+
+    memoryLoad(config);
+
+    if (config.modo > MODO_FLASH) {
+        config.modo = MODO_FIJO;
+    }
+
+    modoActual = (ModoIR)config.modo;
+
+    ledBrillo = config.brillo;
+    setColor(config.rojo, config.verde, config.azul);
+
+    ledsEncendidos = true;
+}
+
+//Inicializar receptor y memoria
 void irInit() {
+    irCargar();
+
     IrReceiver.begin(IR_PIN, ENABLE_LED_FEEDBACK);
+
     Serial.println("Receptor IR iniciado");
 }
 
 //Seleccionar color
 void irColor(uint8_t r, uint8_t g, uint8_t b) {
-    ledsEncendidos = true;
     modoActual = MODO_FIJO;
+    ledsEncendidos = true;
+
     setColor(r, g, b);
+    irGuardar();
 }
 
-//Leer botones
-void irLeer() {
+//Seleccionar efecto
+void irModo(ModoIR modo) {
+    modoActual = modo;
+    ledsEncendidos = true;
 
-    if (!IrReceiver.decode()) return;
+    strobeEncendido = false;
+    tiempoEfecto = 0;
 
-    uint32_t codigo = IrReceiver.decodedIRData.decodedRawData;
+    irGuardar();
+}
+
+//Procesar comandos
+void irProcesar(uint32_t codigo) {
 
     switch (codigo) {
 
-        //Modificar el brillo
         case 0xFA05FF00:
-            ledBrillo = min(255, ledBrillo + 25);
+            ledsSubirBrillo();
+            irGuardar();
             Serial.println("BRILLO +");
             break;
 
         case 0xFB04FF00:
-            ledBrillo = max(0, ledBrillo - 25);
+            ledsBajarBrillo();
+            irGuardar();
             Serial.println("BRILLO -");
             break;
 
-        //Gestionar encendido/off
         case 0xF906FF00:
             ledsEncendidos = false;
-            modoActual = MODO_APAGADO;
             ledsOff();
             Serial.println("OFF");
             break;
 
         case 0xF807FF00:
             ledsEncendidos = true;
-            modoActual = MODO_FIJO;
-            setColor(255, 255, 255);
+
+            if (modoActual == MODO_FIJO) {
+                ledsRecuperarColor();
+            }
+
             Serial.println("ON");
             break;
 
         //Colores
-        case 0xF609FF00: irColor(255, 0, 0); Serial.println("ROJO"); break;
-        case 0xF708FF00: irColor(0, 255, 0); Serial.println("VERDE"); break;
-        case 0xF50AFF00: irColor(0, 0, 255); Serial.println("AZUL"); break;
-        case 0xF40BFF00: irColor(255, 255, 255); Serial.println("BLANCO"); break;
+        case 0xF609FF00: irColor(255, 0, 0); break;
+        case 0xF708FF00: irColor(0, 255, 0); break;
+        case 0xF50AFF00: irColor(0, 0, 255); break;
+        case 0xF40BFF00: irColor(255, 255, 255); break;
 
-        // MATRIZ RGB
-        case 0xF20DFF00: irColor(255, 80, 0); Serial.println("COLOR 9"); break;
-        case 0xF30CFF00: irColor(255, 180, 0); Serial.println("COLOR 10"); break;
-        case 0xF10EFF00: irColor(255, 255, 0); Serial.println("COLOR 11"); break;
-        case 0xEA15FF00: irColor(0, 255, 100); Serial.println("COLOR 13"); break;
-        case 0xEB14FF00: irColor(0, 255, 255); Serial.println("COLOR 14"); break;
-        case 0xE916FF00: irColor(0, 100, 255); Serial.println("COLOR 15"); break;
-        case 0xE619FF00: irColor(80, 0, 255); Serial.println("COLOR 17"); break;
-        case 0xE718FF00: irColor(150, 0, 255); Serial.println("COLOR 18"); break;
-        case 0xE51AFF00: irColor(255, 0, 150); Serial.println("COLOR 19"); break;
-        case 0xEE11FF00: irColor(255, 80, 80); Serial.println("COLOR 21"); break;
-        case 0xEF10FF00: irColor(180, 180, 255); Serial.println("COLOR 22"); break;
-        case 0xED12FF00: irColor(255, 150, 80); Serial.println("COLOR 23"); break;
+        //Matriz RGB
 
-        // EFECTOS
+        // MATRIZ RGB (3 columnas x 4 filas)
+        
+       // MATRIZ RGB (3 columnas x 4 filas)
+
+        // Columna izquierda
+        case 0xF20DFF00: irColor(255, 80, 0); break;    // Naranja
+        case 0xEA15FF00: irColor(255, 180, 0); break;   // Naranja amarillento
+        case 0xE619FF00: irColor(255, 255, 0); break;   // Amarillo
+        case 0xED12FF00: irColor(255, 80, 80); break;   // Rosa claro
+        
+        // Columna central
+        case 0xF30CFF00: irColor(0, 255, 100); break;   // Verde pistacho
+        case 0xEB14FF00: irColor(0, 255, 255); break;   // Cian / turquesa
+        case 0xE718FF00: irColor(0, 100, 255); break;   // Azul celeste
+        case 0xEF10FF00: irColor(180, 180, 255); break; // Azul lavanda
+        
+        // Columna derecha
+        case 0xF10EFF00: irColor(80, 0, 255); break;    // Azul violeta
+        case 0xE916FF00: irColor(150, 0, 255); break;   // Morado
+        case 0xE51AFF00: irColor(255, 0, 150); break;   // Rosa
+        case 0xEE11FF00: irColor(255, 150, 80); break;  // Salmón / naranja claro
+
+        //Efectos
         case 0xF00FFF00:
-            modoActual = MODO_STROBE;
-            ledsEncendidos = true;
+            irModo(MODO_FLASH);
             Serial.println("FLASH");
             break;
 
         case 0xE817FF00:
-            modoActual = MODO_STROBE;
-            ledsEncendidos = true;
+            irModo(MODO_STROBE);
             Serial.println("STROBE");
             break;
 
         case 0xE41BFF00:
-            modoActual = MODO_CAMBIO;
-            ledsEncendidos = true;
+            irModo(MODO_CAMBIO);
             Serial.println("FADE");
             break;
 
         case 0xEC13FF00:
-            modoActual = MODO_ARCOIRIS;
-            ledsEncendidos = true;
+            irModo(MODO_ARCOIRIS);
             Serial.println("SMOOTH");
             break;
 
@@ -120,16 +176,57 @@ void irLeer() {
             }
             break;
     }
+}
+
+//Leer mando
+void irLeer() {
+
+    if (!IrReceiver.decode()) return;
+
+    uint32_t codigo = IrReceiver.decodedIRData.decodedRawData;
+
+    bool repeticion =
+        IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
+
+    if (codigo != 0) {
+        codigo &= 0xFFFFFF00UL;
+    }
+
+    if (repeticion || codigo == 0) {
+
+        codigo = ultimoCodigo;
+
+        if (codigo != 0xFA05FF00 && codigo != 0xFB04FF00) {
+            IrReceiver.resume();
+            return;
+        }
+
+        if (millis() - ultimaRepeticion < 120) {
+            IrReceiver.resume();
+            return;
+        }
+
+        ultimaRepeticion = millis();
+
+    } else {
+        ultimoCodigo = codigo;
+        ultimaRepeticion = millis();
+    }
+
+    irProcesar(codigo);
 
     IrReceiver.resume();
 }
 
-//Ejecutar continuamente el efecto seleccionado
+//Actualizar efectos
 void irActualizar() {
 
     if (!ledsEncendidos) return;
 
     switch (modoActual) {
+
+        case MODO_FIJO:
+            break;
 
         case MODO_CAMBIO:
             modoCambioGradual(10, 1);
@@ -140,10 +237,11 @@ void irActualizar() {
             break;
 
         case MODO_STROBE:
-            modoStrobe(255, 255, 255, 150);
+            modoStrobe(150);
             break;
 
-        default:
+        case MODO_FLASH:
+            modoRespiracion(15, 2);
             break;
     }
 }

@@ -1,13 +1,15 @@
 #include "leds.h"
+#include "memory.h"
 #include "ir.h"
 
 void setup() {
     ledsInit();
-
+    
     Serial.begin(115200);
+
+    memoryInit();
     irInit();
 }
-
 void loop() {
     //modoCambioGradual(50, 1);
 

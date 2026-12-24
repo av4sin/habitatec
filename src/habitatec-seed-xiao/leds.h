@@ -12,6 +12,34 @@ static uint8_t colorR = 255;
 static uint8_t colorG = 255;
 static uint8_t colorB = 255;
 
+//Declaración de funciones
+void ledsAplicar();
+void ledsInit();
+void setColor(uint8_t r, uint8_t g, uint8_t b);
+void ledsRecuperarColor();
+void ledsOff();
+
+void ledsSubirBrillo();
+void ledsBajarBrillo();
+
+uint8_t ledsGetBrillo();
+uint8_t ledsGetR();
+uint8_t ledsGetG();
+uint8_t ledsGetB();
+
+void modoCambioGradual(int velocidad, int incremento);
+
+void modoRespiracion(int velocidad, int incremento);
+void modoRespiracionUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad, int incremento);
+
+void modoStrobe(int velocidad);
+void modoStrobeUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad);
+
+void modoFlash(int velocidad, int incremento);
+
+void modoArcoiris(int velocidad);
+void modoAleatorio(int velocidad, uint8_t brillo);
+
 void ledsAplicar() {
     ledcWrite(LED_R, (uint16_t)colorR * ledBrillo / 255);
     ledcWrite(LED_G, (uint16_t)colorG * ledBrillo / 255);
@@ -95,8 +123,35 @@ void modoCambioGradual(int velocidad, int incremento) {
     }
 }
 
+
+//Efecto STROBE con el último color seleccionado
+void modoStrobe(int velocidad) {
+    static unsigned long anterior = 0;
+    static bool encendido = false;
+
+    if (millis() - anterior < velocidad) return;
+    anterior = millis();
+
+    encendido = !encendido;
+
+    if (encendido) {
+        ledsRecuperarColor();
+    } else {
+        ledsOff();
+    }
+}
+
+//Efecto respiracion con el último color seleccionado
+void modoRespiracion(int velocidad, int incremento) {
+    modoRespiracionUnico(
+        colorR, colorG, colorB,
+        velocidad, incremento
+    );
+}
+
+
 //Efecto respiración
-void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int incremento) {
+void modoRespiracionUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad, int incremento) {
     static unsigned long anterior = 0;
     static int brillo = 0;
     static int direccion = 1;
@@ -116,13 +171,14 @@ void modoRespiracion(uint8_t r, uint8_t g, uint8_t b, int velocidad, int increme
         direccion = 1;
     }
 
-    setColor(r * brillo / 255,
-             g * brillo / 255,
-             b * brillo / 255);
+    //Aplicar la respiración sin modificar el color original
+    ledcWrite(LED_R, (uint32_t)r * brillo * ledBrillo / 65025);
+    ledcWrite(LED_G, (uint32_t)g * brillo * ledBrillo / 65025);
+    ledcWrite(LED_B, (uint32_t)b * brillo * ledBrillo / 65025);
 }
 
 //Efecto STROBE
-void modoStrobe(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
+void modoStrobeUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
     static unsigned long anterior = 0;
     static bool encendido = false;
 
