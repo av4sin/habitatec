@@ -64,6 +64,12 @@ El mando permite seleccionar colores fijos, apagar o encender los LEDs, cambiar 
 
 La configuración del modo, color y brillo se conserva en la memoria del ESP32.
 
+## MQTT y Home Assistant
+
+HabitaTec publica por MQTT las lecturas de temperatura, humedad y luminosidad, y Home Assistant puede descubrirlas automáticamente mediante MQTT Discovery. Necesitas un broker MQTT accesible desde la red Wi-Fi del ESP32 y las bibliotecas `PubSubClient` y `ArduinoJson`.
+
+Configura el host, el puerto y las credenciales del broker en `src/habitatec/mqtt.h`, carga el firmware y conecta la integración MQTT de Home Assistant al mismo broker. Consulta la [guía de MQTT y Home Assistant](https://av4sin.github.io/habitatec/mqtt.html) para ver los pasos detallados.
+
 ## Licencia
 
 Consulta [LICENSE](LICENSE).
