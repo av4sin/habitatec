@@ -18,8 +18,8 @@ previous:
   url: /firmware.html
   title: Firmware
 next:
-  url: /datos.html
-  title: Formato de datos
+  url: /mqtt.html
+  title: MQTT y Home Assistant
 ---
 
 ## Conexión a la red

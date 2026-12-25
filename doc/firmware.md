@@ -41,6 +41,7 @@ El LDR se actualiza cada medio segundo. Su lectura analógica de 12 bits se conv
 | `luminosity.h` | Lee y convierte el valor del LDR. |
 | `wifi.h` | Conecta a una red o crea el punto de acceso. |
 | `server.h` | Sirve la página web y el JSON en `/data`. |
+| `mqtt.h` | Publica lecturas y disponibilidad, y anuncia sensores mediante MQTT Discovery. |
 
 ## Intervalos
 {: #intervalos }
@@ -50,4 +51,5 @@ El LDR se actualiza cada medio segundo. Su lectura analógica de 12 bits se conv
 | Lectura DHT11 | 2 segundos |
 | Lectura LDR | 0.5 segundos |
 | Actualización web | 2 segundos |
+| Publicación MQTT | 5 segundos |
 | Intento de conexión Wi-Fi | 30 segundos |
