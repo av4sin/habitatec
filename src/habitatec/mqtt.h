@@ -8,6 +8,7 @@
 
 #include "sensors.h"
 #include "luminosity.h"
+#include "ha_control.h"
 
 
 //Cliente MQTT
@@ -18,6 +19,7 @@ static unsigned long mqttUltimaPublicacion = 0;
 static unsigned long mqttUltimoIntento = 0;
 
 static bool mqttDiscoveryPublicado = false;
+static unsigned long mqttUltimoEstado = 0;
 
 //Inicializar MQTT
 void mqttDiscoverySensor(
@@ -100,14 +102,20 @@ void mqttDiscovery() {
         "measurement"
     );
 
+    haDiscovery(mqttClient);
     mqttDiscoveryPublicado = true;
 
     Serial.println("MQTT Discovery publicado");
 }
 
+void mqttCallback(char* topic, byte* payload, unsigned int length) {
+    haProcesarComando(topic, payload, length);
+}
+
 void mqttInit() {
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
     mqttClient.setBufferSize(1024);
+    mqttClient.setCallback(mqttCallback);
 }
 
 
@@ -122,23 +130,12 @@ void mqttConectar() {
 
     Serial.print("Conectando a MQTT... ");
 
-    if (mqttClient.connect(
-        MQTT_DEVICE_ID,
-        MQTT_USER,
-        MQTT_PASSWORD,
-        MQTT_AVAILABILITY,
-        0,
-        true,
-        "offline"
-    )) {
+    if (mqttClient.connect(MQTT_DEVICE_ID, MQTT_USER, MQTT_PASSWORD, MQTT_AVAILABILITY, 0, true, "offline")) {
 
         Serial.println("conectado");
 
-        mqttClient.publish(
-            MQTT_AVAILABILITY,
-            "online",
-            true
-        );
+        mqttClient.publish(MQTT_AVAILABILITY, "online", true);
+        mqttClient.subscribe(MQTT_CONTROL_TOPIC);
 
         mqttDiscoveryPublicado = false;
 
@@ -172,6 +169,17 @@ void mqttPublicar() {
     }
 }
 
+void mqttPublicarEstado() {
+
+    if (!mqttClient.connected()) return;
+
+    if (millis() - mqttUltimoEstado < 1000) return;
+
+    mqttUltimoEstado = millis();
+
+    haPublicarEstado(mqttClient);
+}
+
 //Actualización general
 void mqttActualizar() {
 
@@ -186,6 +194,7 @@ void mqttActualizar() {
     }
 
     mqttPublicar();
+    mqttPublicarEstado();
 }
 
 #endif

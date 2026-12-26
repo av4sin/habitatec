@@ -58,6 +58,9 @@
 #define MQTT_CONTROL_TOPIC "habitatec/control"
 #define MQTT_AVAILABILITY "habitatec/status"
 
+//Control leds
+#define HA_LIGHT_CONFIG_TOPIC "homeassistant/light/habitatec/iluminacion/config"
+#define MQTT_LIGHT_STATE_TOPIC "habitatec/light/state"
 
 // -------------------- Temporizadores --------------------
 
@@ -98,7 +101,7 @@
 #include "luminosity.h"
 #include "server.h"
 #include "mqtt.h"
-
+#include "ha_control.h"
 
 void setup() {
     Serial.begin(115200);
