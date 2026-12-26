@@ -3,10 +3,6 @@
 
 #include <Arduino.h>
 
-#define LED_R D0
-#define LED_G D1
-#define LED_B D2
-
 static uint8_t ledBrillo = 255;
 static uint8_t colorR = 255;
 static uint8_t colorG = 255;
@@ -43,15 +39,15 @@ void modoAleatorio(int velocidad, uint8_t brillo);
 void modoBrilloAutomatico(int luminosidad);
 
 void ledsAplicar() {
-    ledcWrite(LED_R, (uint16_t)colorR * ledBrillo / 255);
-    ledcWrite(LED_G, (uint16_t)colorG * ledBrillo / 255);
-    ledcWrite(LED_B, (uint16_t)colorB * ledBrillo / 255);
+    ledcWrite(LED_R_PIN, (uint16_t)colorR * ledBrillo / 255);
+    ledcWrite(LED_G_PIN, (uint16_t)colorG * ledBrillo / 255);
+    ledcWrite(LED_B_PIN, (uint16_t)colorB * ledBrillo / 255);
 }
 
 void ledsInit() {
-    ledcAttach(LED_R, 5000, 8);
-    ledcAttach(LED_G, 5000, 8);
-    ledcAttach(LED_B, 5000, 8);
+    ledcAttach(LED_R_PIN, 5000, 8);
+    ledcAttach(LED_G_PIN, 5000, 8);
+    ledcAttach(LED_B_PIN, 5000, 8);
 
     ledsOff();
 }
@@ -70,9 +66,9 @@ void ledsRecuperarColor() {
 
 //Apagar sin borrar el color guardado
 void ledsOff() {
-    ledcWrite(LED_R, 0);
-    ledcWrite(LED_G, 0);
-    ledcWrite(LED_B, 0);
+    ledcWrite(LED_R_PIN, 0);
+    ledcWrite(LED_G_PIN, 0);
+    ledcWrite(LED_B_PIN, 0);
 }
 
 // Modificar brillo
@@ -179,9 +175,9 @@ void modoRespiracionUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad, int in
     }
 
     //Aplicar la respiración sin modificar el color original
-    ledcWrite(LED_R, (uint32_t)r * brillo * ledBrillo / 65025);
-    ledcWrite(LED_G, (uint32_t)g * brillo * ledBrillo / 65025);
-    ledcWrite(LED_B, (uint32_t)b * brillo * ledBrillo / 65025);
+    ledcWrite(LED_R_PIN, (uint32_t)r * brillo * ledBrillo / 65025);
+    ledcWrite(LED_G_PIN, (uint32_t)g * brillo * ledBrillo / 65025);
+    ledcWrite(LED_B_PIN, (uint32_t)b * brillo * ledBrillo / 65025);
 }
 
 //Efecto STROBE

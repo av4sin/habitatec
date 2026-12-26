@@ -7,8 +7,6 @@
 #include "memory.h"
 #include "luminosity.h"
 
-#define IR_PIN D3
-
 enum ModoIR {
     MODO_FIJO,
     MODO_CAMBIO,
@@ -62,7 +60,7 @@ void irCargar() {
 void irInit() {
     irCargar();
 
-    IrReceiver.begin(IR_PIN, ENABLE_LED_FEEDBACK);
+    IrReceiver.begin(IR_RECEIVER_PIN, ENABLE_LED_FEEDBACK);
 
     Serial.println("Receptor IR iniciado");
 }
@@ -211,7 +209,7 @@ void irLeer() {
             return;
         }
 
-        if (millis() - ultimaRepeticion < 120) {
+        if (millis() - ultimaRepeticion < IR_REPEAT_INTERVAL) {
             IrReceiver.resume();
             return;
         }
@@ -239,19 +237,19 @@ void irActualizar() {
             break;
 
         case MODO_CAMBIO:
-            modoCambioGradual(10, 1);
+            modoCambioGradual(FADE_SPEED, FADE_INCREMENT);
             break;
 
         case MODO_ARCOIRIS:
-            modoArcoiris(20);
+            modoArcoiris(RAINBOW_SPEED);
             break;
 
         case MODO_STROBE:
-            modoStrobe(150);
+            modoStrobe(STROBE_SPEED);
             break;
 
         case MODO_FLASH:
-            modoRespiracion(15, 2);
+            modoRespiracion(FLASH_SPEED, FLASH_INCREMENT);
             break;
 
         case MODO_AUTO_LUZ:

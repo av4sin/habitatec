@@ -3,13 +3,11 @@
 
 #include <Arduino.h>
 
-#define LDR_PIN D5
-
 static int luminosidad = 0;
 static int luminosidadPorcentaje = 0;
 
 void luminosidadInit() {
-    pinMode(LDR_PIN, INPUT);
+    pinMode(LDR_ANALOG_PIN, INPUT);
     analogReadResolution(12);
 
     Serial.println("Sensor LDR iniciado");
@@ -18,10 +16,10 @@ void luminosidadInit() {
 void luminosidadActualizar() {
     static unsigned long ultimaLectura = 0;
 
-    if (millis() - ultimaLectura < 500) return;
+    if (millis() - ultimaLectura < LUMINOSITY_INTERVAL) return;
     ultimaLectura = millis();
 
-    luminosidad = analogRead(LDR_PIN);
+    luminosidad = analogRead(LDR_ANALOG_PIN);
 
     //Convertir lectura ADC a porcentaje
     luminosidadPorcentaje = map(luminosidad, 0, 4095, 0, 100);

@@ -7,6 +7,85 @@
 // Licencia: ver fichero adjunto
 // ============================================================
 
+// -------------------- WiFi --------------------
+
+#define WIFI_SSID "SSID"
+#define WIFI_PASSWORD "CONTRA"
+
+//PUNTO DE ACCESO POR DEFECTO
+#define AP_SSID "HabitaTec"
+#define AP_PASSWORD "habitatec123"
+
+//Tiempo máximo de espera de conexión
+#define WIFI_TIMEOUT 30000 //30 segundos 
+
+
+// -------------------- Hardware --------------------
+
+// LEDs RGB
+#define LED_R_PIN D0
+#define LED_G_PIN D1
+#define LED_B_PIN D2
+
+// Receptor infrarrojo
+#define IR_RECEIVER_PIN D3
+
+// Sensor de temperatura y humedad
+#define DHT_DATA_PIN D4
+#define DHT_SENSOR_TYPE DHT11
+
+// Sensor de luminosidad
+#define LDR_ANALOG_PIN D5
+
+
+// -------------------- MQTT --------------------
+
+#define MQTT_SERVER "homeassistant" // IP de Home Assistant
+#define MQTT_PORT 1883
+#define MQTT_USER "usuario_mqtt"
+#define MQTT_PASSWORD "contraseña_mqtt"
+
+//Identificación del dispositivo
+#define MQTT_DEVICE_ID "habitatec"
+#define MQTT_DEVICE_NAME "HabitaTec"
+
+//Tópicos
+#define MQTT_SENSOR_TOPIC "habitatec/sensors"
+#define MQTT_CONTROL_TOPIC "habitatec/control"
+#define MQTT_AVAILABILITY "habitatec/status"
+
+
+// -------------------- Temporizadores --------------------
+
+// Sensores
+#define SENSOR_INTERVAL 2000
+#define LUMINOSITY_INTERVAL 500
+
+// Infrarrojos
+#define IR_REPEAT_INTERVAL 120
+
+// MQTT
+#define MQTT_PUBLISH_INTERVAL 5000
+#define MQTT_RECONNECT_INTERVAL 5000
+
+
+// -------------------- Efectos LED --------------------
+
+// FADE
+#define FADE_SPEED 10
+#define FADE_INCREMENT 1
+
+// ARCOIRIS
+#define RAINBOW_SPEED 20
+
+// STROBE
+#define STROBE_SPEED 150
+
+// FLASH
+#define FLASH_SPEED 15
+#define FLASH_INCREMENT 2
+
+
 #include "leds.h"
 #include "memory.h"
 #include "ir.h"
@@ -16,23 +95,21 @@
 #include "server.h"
 #include "mqtt.h"
 
-// Credenciales WiFi
-const char* WIFI_SSID = "SSID";
-const char* WIFI_PASSWORD = "CONTRA";
 
 void setup() {
-    ledsInit();
-    
     Serial.begin(115200);
 
     memoryInit();
+
     irInit();
+
+    luminosidadInit();
+
+    ledsInit();
     
     sensorInit();
 
     wifiInit(WIFI_SSID, WIFI_PASSWORD);
-
-    luminosidadInit();
 
     serverInit();
 

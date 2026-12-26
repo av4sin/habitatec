@@ -6,22 +6,9 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
-#include "sensor.h"
+#include "sensors.h"
 #include "luminosity.h"
 
-//Configuración de MQTT
-#define MQTT_SERVER "homeassistant"  // IP de Home Assistant
-#define MQTT_PORT 1883
-#define MQTT_USER "usuario_mqtt"
-#define MQTT_PASSWORD "contraseña_mqtt"
-
-//Identificación del dispositivo
-#define MQTT_DEVICE_ID "habitatec"
-#define MQTT_DEVICE_NAME "HabitaTec"
-
-//Tópicos
-#define MQTT_TOPIC "habitatec/sensors"
-#define MQTT_AVAILABILITY "habitatec/status"
 
 //Cliente MQTT
 static WiFiClient mqttWifi;
@@ -46,7 +33,7 @@ void mqttDiscoverySensor(
 
     json["name"] = nombre;
     json["unique_id"] = id;
-    json["state_topic"] = MQTT_TOPIC;
+    json["state_topic"] = MQTT_SENSOR_TOPIC;
     json["value_template"] =
         String("{{ value_json.") + campo + " }}";
 
@@ -78,7 +65,10 @@ void mqttDiscoverySensor(
     char mensaje[768];
     serializeJson(json, mensaje);
 
-    mqttClient.publish(topic, mensaje, true);
+    if (!mqttClient.publish(topic, mensaje, true)) {
+        Serial.print("Error publicando Discovery: ");
+        Serial.println(topic);
+    }
 }
 
 void mqttDiscovery() {
@@ -127,7 +117,7 @@ void mqttConectar() {
     if (WiFi.status() != WL_CONNECTED) return;
     if (mqttClient.connected()) return;
 
-    if (millis() - mqttUltimoIntento < 5000) return;
+    if (millis() - mqttUltimoIntento < MQTT_RECONNECT_INTERVAL) return;
     mqttUltimoIntento = millis();
 
     Serial.print("Conectando a MQTT... ");
@@ -164,7 +154,7 @@ void mqttPublicar() {
 
     if (!mqttClient.connected()) return;
 
-    if (millis() - mqttUltimaPublicacion < 5000) return;
+    if (millis() - mqttUltimaPublicacion < MQTT_PUBLISH_INTERVAL) return;
     mqttUltimaPublicacion = millis();
 
     StaticJsonDocument<192> json;
@@ -176,7 +166,7 @@ void mqttPublicar() {
     char mensaje[192];
     serializeJson(json, mensaje);
 
-    if (mqttClient.publish(MQTT_TOPIC, mensaje)) {
+    if (mqttClient.publish(MQTT_SENSOR_TOPIC, mensaje)) {
         Serial.print("MQTT: ");
         Serial.println(mensaje);
     }

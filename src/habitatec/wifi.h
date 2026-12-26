@@ -4,13 +4,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
 
-//PUNTO DE ACCESO POR DEFECTO
-#define AP_SSID "HabitaTec"
-#define AP_PASSWORD "habitatec123"
-
-//Tiempo máximo de espera de conexión
-#define WIFI_TIMEOUT 30000 //30 segundos 
-
 static unsigned long wifiInicio = 0; //tiempo desde el intento de conexion
 static bool wifiFinalizado = false;
 static bool wifiUsandoAP = false;

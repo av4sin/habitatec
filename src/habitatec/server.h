@@ -6,7 +6,7 @@
 
 #include "leds.h"
 #include "ir.h"
-#include "sensor.h"
+#include "sensors.h"
 #include "luminosity.h"
 
 static WebServer servidor(80);

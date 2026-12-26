@@ -4,10 +4,7 @@
 #include <Arduino.h>
 #include <DHT.h>
 
-#define DHT_PIN D4
-#define DHT_TYPE DHT11
-
-static DHT dht(DHT_PIN, DHT_TYPE);
+static DHT dht(DHT_DATA_PIN, DHT_SENSOR_TYPE);
 
 static unsigned long ultimaLectura = 0;
 
@@ -20,7 +17,7 @@ void sensorInit() {
 }
 
 void sensorActualizar() {
-    if (millis() - ultimaLectura < 2000) return;
+    if (millis() - ultimaLectura < SENSOR_INTERVAL) return;
 
     ultimaLectura = millis();
 
