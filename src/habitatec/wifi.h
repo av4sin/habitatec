@@ -12,6 +12,11 @@ static bool wifiUsandoAP = false;
 void wifiInit(const char* ssid, const char* password) {
     Serial.println("\nIniciando WiFi...");
 
+    #if ENABLE_BOARD_LED
+      pinMode(BOARD_LED_PIN, OUTPUT);
+      digitalWrite(BOARD_LED_PIN, LOW);
+    #endif
+
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, password);
 
@@ -50,6 +55,10 @@ void wifiActualizar() {
 
     if (WiFi.status() == WL_CONNECTED) {
         wifiFinalizado = true;
+
+        #if ENABLE_BOARD_LED
+            digitalWrite(BOARD_LED_PIN, HIGH);
+        #endif
 
         Serial.println("\nConectado a WiFi.");
 

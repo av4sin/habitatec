@@ -22,20 +22,24 @@
 
 // -------------------- Hardware --------------------
 
-// LEDs RGB
+//LEDs RGB
 #define LED_R_PIN D0
 #define LED_G_PIN D1
 #define LED_B_PIN D2
 
-// Receptor infrarrojo
+//Receptor infrarrojo
 #define IR_RECEIVER_PIN D3
 
-// Sensor de temperatura y humedad
+//sensor de temperatura y humedad
 #define DHT_DATA_PIN D4
 #define DHT_SENSOR_TYPE DHT11
 
-// Sensor de luminosidad
+//Sensor de luminosidad
 #define LDR_ANALOG_PIN D5
+
+//Led de la placa
+#define ENABLE_BOARD_LED true
+#define BOARD_LED_PIN 21
 
 
 // -------------------- MQTT --------------------
