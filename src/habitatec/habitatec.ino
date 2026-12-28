@@ -2,7 +2,7 @@
 // HABITATEC
 // BLE sensor hub diseñado para funcionar en un esp 32
 // Testeado con un seed-xiao
-// Versión 3.1.1
+// Versión 3.1.2
 // Autor: Av4sin (https://github.com/av4sin)
 // Licencia: ver fichero adjunto
 // ============================================================
@@ -26,12 +26,12 @@ void setup() {
 
     memoryInit();
 
-    irInit();
+    ledsInit();
 
+    irInit();
+    
     luminosidadInit();
 
-    ledsInit();
-    
     sensorInit();
 
     wifiInit(WIFI_SSID, WIFI_PASSWORD);

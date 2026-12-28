@@ -11,6 +11,7 @@ struct Configuracion {
     uint8_t verde;
     uint8_t azul;
     uint8_t brillo;
+    uint8_t encendido;
 };
 
 static Preferences memoria;
@@ -27,6 +28,7 @@ void memorySave(const Configuracion &config) {
     memoria.putUChar("verde", config.verde);
     memoria.putUChar("azul", config.azul);
     memoria.putUChar("brillo", config.brillo);
+    memoria.putUChar("encendido", config.encendido);
 }
 
 //Recuperar configuración
@@ -36,6 +38,7 @@ void memoryLoad(Configuracion &config) {
     config.verde = memoria.getUChar("verde", 255);
     config.azul = memoria.getUChar("azul", 255);
     config.brillo = memoria.getUChar("brillo", 255);
+    config.encendido = memoria.getUChar("encendido", 1);
 }
 
 #endif

@@ -34,6 +34,7 @@ void irGuardar() {
     config.verde = ledsGetG();
     config.azul = ledsGetB();
     config.brillo = ledsGetBrillo();
+    config.encendido = ledsEncendidos ? 1 : 0;
 
     memorySave(config);
 }
@@ -53,7 +54,13 @@ void irCargar() {
     ledBrillo = config.brillo;
     setColor(config.rojo, config.verde, config.azul);
 
-    ledsEncendidos = true;
+    ledsEncendidos = config.encendido;
+
+    if (ledsEncendidos) {
+        ledsAplicar();
+    } else {
+        ledsOff();
+    }
 }
 
 //Inicializar receptor y memoria
@@ -116,16 +123,16 @@ void irProcesar(uint32_t codigo) {
             if (modoActual == MODO_AUTO_LUZ) {
                 irModo(MODO_FIJO);
             }
+            irGuardar();
             
             Serial.println("OFF");
             break;
 
         case 0xF807FF00:
             ledsEncendidos = true;
-        
-            if (modoActual == MODO_FIJO) {
-                ledsRecuperarColor();
-            }
+
+            ledsAplicar();
+            irGuardar();
         
             Serial.println("ON");
             break;
