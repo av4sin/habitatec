@@ -15,7 +15,7 @@
     <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-mark" src="{{ '/img/logo-bien.png' | relative_url }}" alt=""><span class="brand-copy"><strong>Habitatec</strong><small>sensor / ESP32 / RGB</small></span></a>
     <nav class="topnav" aria-label="Navegación principal">
       <span class="version-tabs" aria-label="Versiones de la wiki">
-        <a class="{% unless page.archive %}active{% endunless %}" href="{{ '/' | relative_url }}">Wiki 3.0</a>
+        <a class="{% unless page.archive %}active{% endunless %}" href="{{ '/' | relative_url }}">Wiki 3.1.2</a>
         <a class="{% if page.archive %}active{% endif %}" href="{{ '/v2.3.2.html' | relative_url }}">Wiki 2.3.2</a>
       </span>
       <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Activar tema claro"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
@@ -43,10 +43,10 @@
       {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
       {{ content }}
       {% if page.next or page.previous %}<div class="pager">{% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>Anterior</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ page.previous.title }}</a>{% else %}<span></span>{% endif %}{% if page.next %}<a href="{{ page.next.url | relative_url }}"><span>Siguiente</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> {{ page.next.title }}</a>{% endif %}</div>{% endif %}
-      <div class="meta"><span>Última actualización: 24 de diciembre de 2026</span><span>{% if page.archive %}v2.3.2 · Archivo histórico{% else %}v3.0 · av4sin{% endif %}</span></div>
+      <div class="meta"><span>Última actualización: 28 de diciembre de 2026</span><span>{% if page.archive %}v2.3.2 · Archivo histórico{% else %}v3.1.2 · av4sin{% endif %}</span></div>
     </main>
     <aside class="toc"><strong>EN ESTA PÁGINA</strong>{% for item in page.toc %}<a href="#{{ item.id }}">{% if item.icon == 'fa-bluetooth-b' %}<i class="fa-brands {{ item.icon }}" aria-hidden="true"></i>{% else %}<i class="fa-solid {{ item.icon }}" aria-hidden="true"></i>{% endif %}{{ item.label }}</a>{% endfor %}</aside>
   </div>
-  <footer>Habitatec {% if page.archive %}v2.3.2 · Wiki archivada{% else %}v3.0 · Manual de usuario{% endif %}</footer>
+  <footer>Habitatec {% if page.archive %}v2.3.2 · Wiki archivada{% else %}v3.1.2 · Manual de usuario{% endif %}</footer>
 </body>
 </html>

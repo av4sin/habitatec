@@ -2,7 +2,7 @@
 layout: manual
 title: Conectividad
 section: Funcionamiento
-description: La versión 3.0 usa Wi-Fi y un servidor web en lugar de Bluetooth Low Energy.
+description: Habitatec usa Wi-Fi y un servidor web en lugar de Bluetooth Low Energy.
 permalink: /ble.html
 toc:
   - id: red

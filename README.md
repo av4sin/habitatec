@@ -1,74 +1,158 @@
-# <img src="img/logo-bien.svg" alt="Logo de Habitatec" width="35"> HABITATEC 
+# <img src="img/logo-bien.svg" alt="Logo de Habitatec" width="35"> HABITATEC
 
-> **Conexión obligatoria del DHT11:** coloca una resistencia de **10 kOhm** entre `VCC` y `DATA` (pull-up). Conecta `VCC` a 3.3 V, `GND` a GND y `DATA` al GPIO 4 (`DHT_PIN`). No conectes el sensor sin esta resistencia si tu módulo no la incorpora.
+![Versión](https://img.shields.io/badge/versi%C3%B3n-3.1.2-blue)
+![Plataforma](https://img.shields.io/badge/plataforma-ESP32-red)
+![Framework](https://img.shields.io/badge/framework-Arduino-00979D)
+![Licencia](https://img.shields.io/badge/licencia-GNU%20GPL--3.0-green)
+![Estado](https://img.shields.io/badge/estado-activo-success)
 
 **Autor:** Gonzalo Mondragón Báscones (av4sin)
-**Versión:** `3.0`
 
-Consulta la [wiki 3.0](https://av4sin.github.io/habitatec/) o la [wiki archivada 2.3.2](https://av4sin.github.io/habitatec/v2.3.2.html).
+Consulta la [wiki](https://av4sin.github.io/habitatec/) y el [archivo de la versión 2.3.2](https://av4sin.github.io/habitatec/v2.3.2.html).
 
-## Resumen
+## Descripción
 
-Habitatec 3.0 es un cubo ambiental y de iluminación controlado con un ESP32. Combina sensores de temperatura, humedad y luminosidad con LEDs RGB controlables por mando IR, efectos de iluminación y una interfaz web accesible por Wi-Fi.
+Habitatec es un cubo ambiental y de iluminación basado en ESP32. Mide temperatura, humedad y luminosidad; controla iluminación RGB por mando infrarrojo, MQTT y Home Assistant; sirve una interfaz web local; y conserva el estado de iluminación en memoria no volátil.
 
-## Material necesario
+## Funcionalidades
 
-- Placa ESP32 compatible con Arduino IDE, como Seeed Studio XIAO ESP32.
-- Sensor DHT11.
-- Sensor LDR conectado por el pin analógico.
-- Tira o diodos RGB con canales conectados a D0, D1 y D2.
-- Receptor IR conectado a D3.
-- Resistencia de 10 kOhm para el pull-up de datos.
-- Cables Dupont y protoboard.
+- Lectura de temperatura y humedad con DHT11.
+- Medición analógica de luminosidad ambiental con LDR.
+- LEDs RGB con control PWM de 8 bits por canal.
+- Modos fijo, FADE, arcoíris, STROBE, FLASH y brillo automático.
+- Control IR con subidas/bajadas de brillo y apagado encendido.
+- Persistencia de modo, color, brillo y estado.
+- Servidor web HTTP en el puerto 80.
+- JSON de sensores y estado en `/data`.
+- Publicación MQTT cada 5 segundos.
+- Descubrimiento MQTT y entidad de luz para Home Assistant.
+- Punto de acceso Wi-Fi de emergencia.
 
-## Cableado rápido
+## Componentes necesarios
 
-| Elemento | Pin de ESP32 |
+| Componente | Especificación recomendada | Uso |
+| --- | --- | --- |
+| ESP32 | Seeed Studio XIAO ESP32 u ESP32 3.3 V compatible | Controlador principal |
+| DHT11 | Sensor o módulo con salida digital | Temperatura y humedad |
+| LDR | Fotocelda; usa divisor resistivo | Luminosidad |
+| Receptor IR | VS1838B, TSOP4838 u equivalente a 3.3 V | Recepción del mando |
+| LEDs RGB | Ánodo común o diodos controlados por resistencias | Iluminación |
+| Resistencias | 10 kOhm para DHT11; resistencias apropiadas para LEDs/LDR | Pull-up y protección |
+| Alimentación | Fuente estable de 3.3 V/5 V según la placa y los LEDs | Alimentación |
+| Broker MQTT | Mosquitto, Home Assistant o broker compatible | Integración opcional |
+
+Nunca conectes la salida de 5 V directamente a los GPIO del ESP32. La lógica debe funcionar a 3.3 V.
+
+## Conexiones
+
+| Componente | Conexión ESP32 | Nota |
+| --- | --- | --- |
+| DHT11 VCC | `3V3` | 3.3 V |
+| DHT11 GND | `GND` | Masa común |
+| DHT11 DATA | GPIO 4 (`D4`) | Pull-up de 10 kOhm entre 3V3 y DATA |
+| Receptor IR VCC | `3V3` | 3.3 V |
+| Receptor IR GND | `GND` | Masa común |
+| Receptor IR OUT | GPIO 3 (`D3`) | Entrada digital |
+| LDR | GPIO 5 (`D5`) / divisor resistivo | Entrada ADC de 12 bits |
+| LED RGB rojo | GPIO 0 (`D0`) | PWM |
+| LED RGB verde | GPIO 1 (`D1`) | PWM |
+| LED RGB azul | GPIO 2 (`D2`) | PWM |
+| LED integrado opcional | GPIO 21 | Indicador de Wi-Fi |
+
+Para el DHT11, conecta obligatoriamente la resistencia pull-up si el módulo no la incluye. Haz el montaje con la placa desconectada y comprueba polaridades y masa común antes de alimentar.
+
+## Preparación
+
+1. Instala Arduino IDE 2 y el soporte **ESP32 by Espressif Systems**.
+2. Selecciona la placa ESP32 correspondiente a tu modelo.
+3. Instala las bibliotecas:
+   - `DHT sensor library` y `Adafruit Unified Sensor`.
+   - `IRremote` por Armin Joachimsmeyer.
+   - `PubSubClient`.
+   - `ArduinoJson`.
+4. Copia `src/habitatec/secrets.example.h` como `src/habitatec/secrets.h`.
+5. Configura Wi-Fi y, si se usa, MQTT en `secrets.h`.
+6. Abre `src/habitatec/habitatec.ino`, selecciona el puerto serie y carga el firmware.
+7. Abre el monitor serie a `115200 baudios`.
+
+`secrets.h` está excluido de Git para evitar publicar credenciales. No publiques valores reales.
+
+## Uso
+
+### Interfaz web
+
+- Conexión normal: usa la IP mostrada por el monitor serie.
+- Punto de acceso: conéctate a `HabitaTec`, contraseña `habitatec123`, y abre `http://192.168.4.1`.
+- La red STA tiene una espera máxima de 30 segundos. Si no conecta, se activa el punto de acceso.
+- El estado ambiental se obtiene de `/data` cada 2 segundos.
+
+### Mando IR
+
+El firmware reconoce los códigos RAW específicos incluidos en `ir.h`. El mando puede cambiar entre rojo, verde, azul y otros colores; subir o bajar el brillo; encender/apagar; y seleccionar FADE, STROBE, FLASH, arcoíris o brillo automático.
+
+Los códigos son específicos del mando probado. Si tu mando usa códigos diferentes, identifica los valores con el monitor serie y actualiza `irProcesar()`.
+
+### MQTT y Home Assistant
+
+MQTT permite publicar las tres mediciones y controlar la iluminación desde Home Assistant mediante MQTT Discovery.
+
+Tópicos principales:
+
+| Tópico | Contenido |
 | --- | --- |
-| DHT11 VCC | `3V3` |
-| DHT11 GND | `GND` |
-| DHT11 DATA | GPIO `4` (`D4`) |
-| Resistencia 10 kOhm | Entre `VCC` y `DATA` |
-| Receptor IR | GPIO `3` (`D3`) |
-| LDR | GPIO `5` (`D5`) |
-| LED rojo | GPIO `0` (`D0`) |
-| LED verde | GPIO `1` (`D1`) |
-| LED azul | GPIO `2` (`D2`) |
+| `habitatec/sensors` | Temperatura, humedad y luminosidad en JSON |
+| `habitatec/status` | `online` / `offline` |
+| `habitatec/control` | Comandos JSON de la luz |
+| `habitatec/light/state` | Estado JSON de encendido, brillo, color y efecto |
 
-## Puesta en marcha
+La configuración predeterminada usa MQTT sin TLS en el puerto 1883. Mantén el broker en una red de confianza.
 
-1. Instala Arduino IDE y el soporte de placas ESP32.
-2. Instala las bibliotecas `DHT`, `IRremote` y las dependencias del núcleo ESP32.
-3. Configura `WIFI_SSID` y `WIFI_PASSWORD` en `src/habitatec/habitatec.ino`.
-4. Abre el sketch, selecciona la placa y el puerto serie correctos y carga el programa.
-5. Abre el monitor serie a `115200 baudios`.
-6. Conéctate a la red configurada. Si falla la conexión en 30 segundos, Habitatec crea el punto de acceso `HabitaTec`.
+## Endpoints y datos
 
-## Interfaz web
+- `GET /` — página web.
+- `GET /data` — JSON con temperatura, humedad, luminosidad, color, modo y estado.
 
-En una conexión Wi-Fi normal utiliza la dirección IP mostrada por el monitor serie. En modo punto de acceso conéctate a `HabitaTec` (`habitatec123`) y abre `http://192.168.4.1`.
+Los valores se expresan en grados Celsius, porcentaje relativo y porcentaje de luminosidad.
 
-La página muestra:
+## Arquitectura
 
-- Temperatura y humedad del DHT11.
-- Porcentaje de luminosidad del LDR.
-- Estado encendido/apagado.
-- Modo de iluminación activo.
-- Color RGB actual.
+```text
+DHT11 ──> sensor.h ──┐
+LDR ────> luminosity.h ─┼─> loop() ──> servidor web / MQTT
+Mando IR -> ir.h ──────┘          └──> LEDs PWM
+Preferences ─> memory.h <────────> ir.h
+```
 
-Los datos se actualizan desde `/data` cada 2 segundos.
+## Intervalos
 
-## Control IR
+| Acción | Intervalo |
+| --- | --- |
+| DHT11 | 2 s |
+| LDR | 500 ms |
+| Página `/data` | Actualización 2 s |
+| MQTT | 5 s |
+| Reintento MQTT | 5 s |
+| Espera Wi-Fi | 30 s |
 
-El mando permite seleccionar colores fijos, apagar o encender los LEDs, cambiar el brillo y activar los modos FADE, STROBE, FLASH, arcoíris y brillo automático según la luminosidad ambiental.
+## Solución de problemas
 
-La configuración del modo, color y brillo se conserva en la memoria del ESP32.
+Consulta la [wiki de montaje](https://av4sin.github.io/habitatec/montaje.html) y la [guía de problemas](https://av4sin.github.io/habitatec/problemas.html).
 
-## MQTT y Home Assistant
+- Si no aparece la IP, abre el monitor serie y espera la activación del punto de acceso.
+- Si falla el DHT11, revisa DATA=GPIO4, 3.3 V, GND y la resistencia pull-up.
+- Si MQTT no conecta, verifica IP/DNS, puerto, usuario, contraseña y red.
+- Si el DHT11 o el ADC muestran valores incorrectos, revisa alimentaciones y masas comunes.
 
-HabitaTec publica por MQTT las lecturas de temperatura, humedad y luminosidad, y Home Assistant puede descubrirlas automáticamente mediante MQTT Discovery. Necesitas un broker MQTT accesible desde la red Wi-Fi del ESP32 y las bibliotecas `PubSubClient` y `ArduinoJson`.
+## Documentación
 
-Configura el host, el puerto y las credenciales del broker en `src/habitatec/mqtt.h`, carga el firmware y conecta la integración MQTT de Home Assistant al mismo broker. Consulta la [guía de MQTT y Home Assistant](https://av4sin.github.io/habitatec/mqtt.html) para ver los pasos detallados.
+- [Wiki completa](https://av4sin.github.io/habitatec/)
+- [Montaje eléctrico](https://av4sin.github.io/habitatec/montaje.html)
+- [Puesta en marcha](https://av4sin.github.io/habitatec/puesta-en-marcha.html)
+- [Firmware](https://av4sin.github.io/habitatec/firmware.html)
+- [Wi-Fi y red](https://av4sin.github.io/habitatec/ble.html)
+- [MQTT y Home Assistant](https://av4sin.github.io/habitatec/mqtt.html)
+- [Formato de datos](https://av4sin.github.io/habitatec/datos.html)
+- [Solución de problemas](https://av4sin.github.io/habitatec/problemas.html)
 
 ## Licencia
 

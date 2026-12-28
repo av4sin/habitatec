@@ -46,6 +46,8 @@ Haz una petición `GET` a `/data`. La respuesta contiene objetos de temperatura,
 | `modo` | texto | Fijo, FADE, Arcoiris, STROBE, FLASH o BRILLO AUTOMATICO. |
 | `estado` | texto | `Encendido` o `Apagado`. |
 
+El endpoint `/data` no incluye el brillo actual ni el estado del punto de acceso; el servidor solo publica los campos mostrados arriba.
+
 ## Resumen
 {: #resumen }
 

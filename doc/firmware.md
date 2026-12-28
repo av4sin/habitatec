@@ -14,6 +14,9 @@ toc:
   - id: intervalos
     label: Intervalos
     icon: fa-clock
+  - id: red
+    label: Red y MQTT
+    icon: fa-network-wired
 previous:
   url: /puesta-en-marcha.html
   title: Puesta en marcha
@@ -42,6 +45,7 @@ El LDR se actualiza cada medio segundo. Su lectura analógica de 12 bits se conv
 | `wifi.h` | Conecta a una red o crea el punto de acceso. |
 | `server.h` | Sirve la página web y el JSON en `/data`. |
 | `mqtt.h` | Publica lecturas y disponibilidad, y anuncia sensores mediante MQTT Discovery. |
+| `ha_control.h` | Descubre y controla la iluminación desde Home Assistant. |
 
 ## Intervalos
 {: #intervalos }
@@ -53,3 +57,11 @@ El LDR se actualiza cada medio segundo. Su lectura analógica de 12 bits se conv
 | Actualización web | 2 segundos |
 | Publicación MQTT | 5 segundos |
 | Intento de conexión Wi-Fi | 30 segundos |
+| Reintento MQTT | 5 segundos |
+
+## Red y MQTT
+{: #red }
+
+El firmware intenta Wi-Fi antes de iniciar el servidor web y MQTT. Si no obtiene una dirección IP, crea el punto de acceso después de 30 segundos.
+
+MQTT solo se conecta si el ESP32 tiene una dirección en modo estación. Al reconectar, vuelve a publicar las configuraciones de Discovery y se suscribe a `habitatec/control`.

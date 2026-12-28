@@ -22,12 +22,19 @@ next:
 ## Preparar Arduino IDE
 {: #preparar }
 
-1. Instala Arduino IDE y el soporte de placas ESP32.
-2. Instala las bibliotecas `DHT` e `IRremote`, además del soporte ESP32.
-3. Abre `src/habitatec/habitatec.ino`.
-4. Sustituye los valores de `WIFI_SSID` y `WIFI_PASSWORD`.
-5. Selecciona la placa ESP32 y el puerto serie correctos.
-6. Compila y carga el sketch.
+1. Instala Arduino IDE 2 y el soporte **ESP32 by Espressif Systems**.
+2. En el Gestor de bibliotecas instala:
+   - `DHT sensor library` y `Adafruit Unified Sensor`.
+   - `IRremote` por Armin Joachimsmeyer.
+   - `PubSubClient`.
+   - `ArduinoJson`.
+3. Copia `src/habitatec/secrets.example.h` a `src/habitatec/secrets.h`.
+4. Sustituye los valores de Wi-Fi y, si lo necesitas, de MQTT.
+5. Abre `src/habitatec/habitatec.ino`.
+6. Selecciona la placa ESP32 y el puerto serie correctos.
+7. Compila y carga el firmware.
+
+`secrets.h` está excluido de Git. No lo incluyas en capturas ni publicaciones si contiene credenciales reales.
 
 ## Primera comprobación
 {: #comprobacion }
