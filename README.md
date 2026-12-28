@@ -3,7 +3,7 @@
 ![Versión](https://img.shields.io/badge/versi%C3%B3n-3.1.2-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-ESP32-red)
 ![Framework](https://img.shields.io/badge/framework-Arduino-00979D)
-![Licencia](https://img.shields.io/badge/licencia-GNU%20GPL--3.0-green)
+![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 ![Estado](https://img.shields.io/badge/estado-activo-success)
 
 **Autor:** Gonzalo Mondragón Báscones (av4sin)
