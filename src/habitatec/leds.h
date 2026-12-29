@@ -2,6 +2,7 @@
 #define LEDS_H
 
 #include <Arduino.h>
+#include "white.h"
 
 static uint8_t ledBrillo = 255;
 static uint8_t colorR = 255;
@@ -38,16 +39,43 @@ void modoArcoiris(int velocidad);
 void modoAleatorio(int velocidad, uint8_t brillo);
 void modoBrilloAutomatico(int luminosidad);
 
+// Comprueba si el color seleccionado es blanco puro
+bool ledsEsBlanco(uint8_t r, uint8_t g, uint8_t b) {
+    return r == 255 && g == 255 && b == 255;
+}
+
+//Aplica color a la salida correspondiente
 void ledsAplicar() {
-    ledcWrite(LED_R_PIN, (uint16_t)colorR * ledBrillo / 255);
-    ledcWrite(LED_G_PIN, (uint16_t)colorG * ledBrillo / 255);
-    ledcWrite(LED_B_PIN, (uint16_t)colorB * ledBrillo / 255);
+
+    if (ledsEsBlanco(colorR, colorG, colorB)) {
+
+        // Apagar RGB
+        ledcWrite(LED_R_PIN, 0);
+        ledcWrite(LED_G_PIN, 0);
+        ledcWrite(LED_B_PIN, 0);
+
+        // Activar tira blanca
+        ledBlancoSetBrillo(ledBrillo);
+
+    } else {
+
+        // Apagar tira blanca
+        ledBlancoOff();
+
+        // Aplicar color RGB
+        ledcWrite(LED_R_PIN, (uint16_t)colorR * ledBrillo / 255);
+        ledcWrite(LED_G_PIN, (uint16_t)colorG * ledBrillo / 255);
+        ledcWrite(LED_B_PIN, (uint16_t)colorB * ledBrillo / 255);
+    }
+
 }
 
 void ledsInit() {
     ledcAttach(LED_R_PIN, 5000, 8);
     ledcAttach(LED_G_PIN, 5000, 8);
     ledcAttach(LED_B_PIN, 5000, 8);
+
+    ledBlancoInit();
 
     ledsOff();
 }
@@ -64,11 +92,14 @@ void ledsRecuperarColor() {
     ledsAplicar();
 }
 
-//Apagar sin borrar el color guardado
+
+// Apagar ambas iluminaciones sin borrar el color
 void ledsOff() {
     ledcWrite(LED_R_PIN, 0);
     ledcWrite(LED_G_PIN, 0);
     ledcWrite(LED_B_PIN, 0);
+
+    ledBlancoOff();
 }
 
 // Modificar brillo
@@ -175,10 +206,26 @@ void modoRespiracionUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad, int in
     }
 
     //Aplicar la respiración sin modificar el color original
-    ledcWrite(LED_R_PIN, (uint32_t)r * brillo * ledBrillo / 65025);
-    ledcWrite(LED_G_PIN, (uint32_t)g * brillo * ledBrillo / 65025);
-    ledcWrite(LED_B_PIN, (uint32_t)b * brillo * ledBrillo / 65025);
-}
+    uint8_t brilloAplicado =(uint32_t)brillo * ledBrillo / 255;
+
+    if (ledsEsBlanco(r, g, b)) {
+
+        // Respiración de la tira blanca
+        ledcWrite(LED_R_PIN, 0);
+        ledcWrite(LED_G_PIN, 0);
+        ledcWrite(LED_B_PIN, 0);
+
+        ledBlancoSetBrillo(brilloAplicado);
+
+    } else {
+
+        // Respiración RGB
+        ledBlancoOff();
+
+        ledcWrite(LED_R_PIN, (uint32_t)r * brillo * ledBrillo / 65025);
+        ledcWrite(LED_G_PIN, (uint32_t)g * brillo * ledBrillo / 65025);
+        ledcWrite(LED_B_PIN, (uint32_t)b * brillo * ledBrillo / 65025);
+    }
 
 //Efecto STROBE
 void modoStrobeUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad) {

@@ -30,6 +30,8 @@
 #define ENABLE_BOARD_LED true
 #define BOARD_LED_PIN 21
 
+#define LED_BLANCO_PIN D6
+
 
 // -------------------- MQTT --------------------
 
@@ -50,14 +52,14 @@
 // -------------------- Temporizadores --------------------
 
 // Sensores
-#define SENSOR_INTERVAL 2000
+#define SENSOR_INTERVAL 30000
 #define LUMINOSITY_INTERVAL 500
 
 // Infrarrojos
 #define IR_REPEAT_INTERVAL 120
 
 // MQTT
-#define MQTT_PUBLISH_INTERVAL 5000
+#define MQTT_PUBLISH_INTERVAL 30000
 #define MQTT_RECONNECT_INTERVAL 5000
 
 
@@ -76,5 +78,9 @@
 // FLASH
 #define FLASH_SPEED 15
 #define FLASH_INCREMENT 2
+
+// Led blanco
+#define LED_BLANCO_PWM_FREQ 5000
+#define LED_BLANCO_PWM_RES 8
 
 #endif
