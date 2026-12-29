@@ -226,6 +226,7 @@ void modoRespiracionUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad, int in
         ledcWrite(LED_G_PIN, (uint32_t)g * brillo * ledBrillo / 65025);
         ledcWrite(LED_B_PIN, (uint32_t)b * brillo * ledBrillo / 65025);
     }
+}
 
 //Efecto STROBE
 void modoStrobeUnico(uint8_t r, uint8_t g, uint8_t b, int velocidad) {
